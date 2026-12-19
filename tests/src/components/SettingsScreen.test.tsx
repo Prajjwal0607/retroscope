@@ -16,9 +16,9 @@ describe('SettingsScreen', () => {
     expect(onChange).toHaveBeenCalledWith({ apiKey: 'new-key', model: 'gemini-2.5-pro' });
 
     fireEvent.change(screen.getByLabelText('Preferred Model'), {
-      target: { value: 'gemini-2.0-flash' },
+      target: { value: 'gemini-2.5-flash-lite' },
     });
-    expect(onChange).toHaveBeenCalledWith({ apiKey: 'test-key', model: 'gemini-2.0-flash' });
+    expect(onChange).toHaveBeenCalledWith({ apiKey: 'test-key', model: 'gemini-2.5-flash-lite' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset to default' }));
     expect(onChange).toHaveBeenCalledWith({ apiKey: '', model: '' });

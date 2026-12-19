@@ -94,18 +94,18 @@ export async function handleRequest(input: HandleInput, deps: HandleDeps): Promi
   if (!deps.ai) return { status: 503, json: { error: 'AI service is not configured.' } };
 
   const { prompt, schemaName, stream } = parsed.data;
-  const baseConfig: Record<string, unknown> = {
-    systemInstruction: SYSTEM_INSTRUCTION,
-    abortSignal: AbortSignal.timeout(TIMEOUT_MS),
-  };
-  if (schemaName) {
-    baseConfig.responseMimeType = 'application/json';
-    baseConfig.responseSchema = GEMINI_SCHEMAS[schemaName];
-  }
 
   const runModel = async (model: string): Promise<HandleResult> => {
+    const config: Record<string, unknown> = {
+      systemInstruction: SYSTEM_INSTRUCTION,
+      abortSignal: AbortSignal.timeout(TIMEOUT_MS),
+    };
+    if (schemaName) {
+      config.responseMimeType = 'application/json';
+      config.responseSchema = GEMINI_SCHEMAS[schemaName];
+    }
     if (stream && !schemaName) {
-      const iterable = await deps.ai!.generateContentStream({ model, contents: prompt, config: baseConfig });
+      const iterable = await deps.ai!.generateContentStream({ model, contents: prompt, config });
       async function* chunks() {
         for await (const part of iterable) {
           if (part.text) yield part.text;
@@ -113,7 +113,7 @@ export async function handleRequest(input: HandleInput, deps: HandleDeps): Promi
       }
       return { status: 200, stream: chunks(), model };
     }
-    const res = await deps.ai!.generateContent({ model, contents: prompt, config: baseConfig });
+    const res = await deps.ai!.generateContent({ model, contents: prompt, config });
     return { status: 200, json: { text: res.text ?? '', model } };
   };
 
@@ -149,7 +149,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     {
       ai: aiClient as AiClient | null,
       primaryModel: userModel || process.env.MODEL_PRIMARY || 'gemini-2.5-flash',
-      fallbackModel: process.env.MODEL_FALLBACK || 'gemini-2.0-flash',
+      fallbackModel: process.env.MODEL_FALLBACK || 'gemini-2.5-flash-lite',
       allowedOrigins: process.env.ALLOWED_ORIGINS,
     },
   );
