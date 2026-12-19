@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GEMINI_SCHEMAS } from './geminiSchemas';
+import { GEMINI_SCHEMAS } from './geminiSchemas.js';
 
 export { GEMINI_SCHEMAS };
 

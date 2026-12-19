@@ -1,8 +1,8 @@
 import { GoogleGenAI } from '@google/genai';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { z } from 'zod';
-import { GEMINI_SCHEMAS, SCHEMA_NAMES } from '../shared/schemas';
-import { TASKS } from '../shared/tasks';
+import { GEMINI_SCHEMAS, SCHEMA_NAMES } from '../shared/schemas.js';
+import { TASKS } from '../shared/tasks.js';
 
 const MAX_PROMPT_CHARS = 400_000;
 const RATE_LIMIT_MAX = 20;
