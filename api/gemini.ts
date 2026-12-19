@@ -211,8 +211,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     { method: req.method ?? 'GET', contentType: req.headers['content-type'], origin: req.headers.origin, ip, body: req.body },
     {
       ai: aiClient as AiClient | null,
-      primaryModel: userModel || process.env.MODEL_PRIMARY || 'gemini-2.5-flash',
-      fallbackModel: process.env.MODEL_FALLBACK || 'gemini-2.5-flash-lite',
+      primaryModel: userModel || process.env.MODEL_PRIMARY || 'gemini-flash-latest',
+      fallbackModel: process.env.MODEL_FALLBACK || 'gemini-flash-lite-latest',
       allowedOrigins: process.env.ALLOWED_ORIGINS,
     },
   );
