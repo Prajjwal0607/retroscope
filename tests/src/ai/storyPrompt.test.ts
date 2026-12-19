@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildStoryPrompt } from '../../../src/ai/storyPrompts';
+import { buildAuditPrompt, buildStoryPrompt } from '../../../src/ai/storyPrompts';
 import { filterPublicEvidence, filterPublicFindings } from '../../../src/privacy';
 import { getProfile } from '../../../src/profiles';
 import type { EvidenceItem, Finding } from '../../../src/types';
@@ -67,5 +67,11 @@ describe('buildStoryPrompt with filterPublic', () => {
     expect(prompt).toContain('Public launch win');
     expect(prompt).not.toContain('SECRET_SALARY_OR_THERAPY_NOTE');
     expect(prompt).not.toContain('SECRET_FINDING_TITLE');
+
+    const auditPrompt = buildAuditPrompt('I went to therapy.', [
+      { id: 'E2', text: 'Started therapy in March.' },
+    ]);
+    expect(auditPrompt).toContain('[E2] Started therapy in March.');
+    expect(auditPrompt).toContain('I went to therapy.');
   });
 });

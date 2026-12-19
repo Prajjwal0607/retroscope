@@ -1,6 +1,7 @@
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { SchemaOutputMap } from '../shared/schemas';
 import type { ClaimCheckResult } from './ai';
+import { NavTabs, type ScreenId } from './components/NavTabs';
 import type { StoryResult } from './components/stories';
 import { UploadScreen } from './components/upload';
 import { usePersistentState } from './storage';
@@ -18,16 +19,6 @@ const StoriesScreen = lazy(() =>
 const SettingsScreen = lazy(() =>
   import('./components/settings').then((m) => ({ default: m.SettingsScreen })),
 );
-
-type ScreenId = 'upload' | 'findings' | 'plan' | 'stories' | 'settings';
-
-const SCREENS: ReadonlyArray<{ id: ScreenId; label: string }> = [
-  { id: 'upload', label: 'Upload' },
-  { id: 'findings', label: 'Findings' },
-  { id: 'plan', label: 'Plan' },
-  { id: 'stories', label: 'Stories' },
-  { id: 'settings', label: 'Settings' },
-];
 
 /** Root application shell with persistent state, tab navigation, and lazy screens. */
 export default function App() {
@@ -64,7 +55,19 @@ export default function App() {
     [],
   );
   const [contents, setContents] = useState<string[]>([]);
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const mainRef = useRef<HTMLElement>(null);
+  const didMountRef = useRef(false);
+
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    const heading = mainRef.current?.querySelector('h2');
+    if (heading instanceof HTMLElement) {
+      heading.focus();
+    }
+  }, [screen]);
 
   const saveError =
     profileMeta.saveError ??
@@ -79,15 +82,6 @@ export default function App() {
     setEvidence((prev) => prev.map((item) => (item.id === id ? { ...item, isPrivate } : item)));
   };
 
-  const handleTabKeyDown = (index: number, event: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-    event.preventDefault();
-    const delta = event.key === 'ArrowRight' ? 1 : -1;
-    const next = (index + delta + SCREENS.length) % SCREENS.length;
-    setScreen(SCREENS[next].id);
-    tabRefs.current[next]?.focus();
-  };
-
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <a
@@ -99,35 +93,10 @@ export default function App() {
       <header className="border-b border-slate-200 bg-white px-6 py-4">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4">
           <h1 className="text-2xl font-bold tracking-tight">YearLens</h1>
-          <nav aria-label="Primary">
-            <div role="tablist" className="flex gap-2">
-              {SCREENS.map((tab, index) => {
-                const selected = screen === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    ref={(el) => {
-                      tabRefs.current[index] = el;
-                    }}
-                    role="tab"
-                    type="button"
-                    aria-selected={selected}
-                    tabIndex={selected ? 0 : -1}
-                    onClick={() => setScreen(tab.id)}
-                    onKeyDown={(event) => handleTabKeyDown(index, event)}
-                    className={`rounded-md px-3 py-1.5 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900 ${
-                      selected ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
+          <NavTabs screen={screen} onSelect={setScreen} />
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl space-y-6 px-6 py-8">
+      <main ref={mainRef} id="main" tabIndex={-1} className="mx-auto max-w-5xl space-y-6 px-6 py-8">
         {saveError && (
           <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900">
             {saveError}

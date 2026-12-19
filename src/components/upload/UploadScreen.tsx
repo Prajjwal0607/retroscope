@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { DEFAULT_AUTHOR, MAX_FILES, MAX_FILE_BYTES } from '../../config';
-import { parseFiles } from '../../parsers';
 import { suggestPrivate } from '../../privacy';
-import type { EvidenceItem, EvidenceKind, ProfileId, UploadedFile } from '../../types';
+import type { EvidenceItem, ProfileId, UploadedFile } from '../../types';
 import { FileDropZone } from './FileDropZone';
 import { FileList } from './FileList';
 import { PrivateReviewList } from './PrivateReviewList';
 import { ProfilePicker } from './ProfilePicker';
 import { loadSampleYear } from './sampleLoader';
+import { buildEvidence, inferKind } from './uploadHelpers';
 
 interface UploadScreenProps {
   profile: ProfileId;
@@ -17,26 +17,6 @@ interface UploadScreenProps {
   evidence: EvidenceItem[];
   onDataChange: (files: UploadedFile[], contents: string[], evidence: EvidenceItem[]) => void;
   onPrefillRoles: (goalsText: string, claimsText: string) => void;
-}
-
-/** Infer EvidenceKind from a file name. */
-function inferKind(name: string): EvidenceKind {
-  const lower = name.toLowerCase();
-  if (lower.endsWith('.ics')) return 'calendar';
-  if (lower.endsWith('.csv')) return 'csv';
-  if (lower.includes('retro')) return 'retro';
-  return 'journal';
-}
-
-/** Apply suggestPrivate defaults while preserving any existing private flags by item ID. */
-function buildEvidence(files: UploadedFile[], contents: string[], prev: EvidenceItem[]) {
-  const prevMap = new Map(prev.map((item) => [item.id, item.isPrivate]));
-  const result = parseFiles(files, contents);
-  const items = result.items.map((item) => ({
-    ...item,
-    isPrivate: prevMap.get(item.id) ?? suggestPrivate(item),
-  }));
-  return { items, warnings: result.warnings };
 }
 
 /** Upload and privacy review screen for YearLens. */
@@ -121,14 +101,14 @@ export function UploadScreen({
   return (
     <section aria-labelledby="upload-heading" className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="upload-heading" className="text-xl font-semibold text-slate-900">
+        <h2 id="upload-heading" tabIndex={-1} className="text-xl font-semibold text-slate-900">
           Bring your year
         </h2>
         <button
           type="button"
           disabled={loadingSample}
           onClick={handleLoadSample}
-          className="rounded-md border border-slate-900 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-50"
+          className="rounded-md border border-slate-900 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-100 disabled:opacity-50"
         >
           {loadingSample ? 'Loading sample…' : 'Load sample year'}
         </button>

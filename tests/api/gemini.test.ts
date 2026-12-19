@@ -79,4 +79,30 @@ describe('api/gemini handleRequest', () => {
     }
     expect(generateContent).toHaveBeenCalledTimes(2);
   });
+
+  it('streams text chunks when stream is true and no schemaName is set', async () => {
+    async function* fakeStream() {
+      yield { text: 'Hello ' };
+      yield { text: 'world' };
+    }
+    const deps = makeDeps({
+      ai: {
+        generateContent: vi.fn(),
+        generateContentStream: vi.fn().mockResolvedValue(fakeStream()),
+      },
+    });
+
+    const res = await handleRequest(
+      { ...baseInput, body: { task: 'ask', prompt: 'Why?', stream: true } },
+      deps,
+    );
+    expect(res.status).toBe(200);
+    if ('stream' in res) {
+      let collected = '';
+      for await (const chunk of res.stream) collected += chunk;
+      expect(collected).toBe('Hello world');
+    } else {
+      throw new Error('Expected stream response');
+    }
+  });
 });

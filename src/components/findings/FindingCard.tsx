@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { ConfidenceLevel, EvidenceItem, Finding, FindingType, FindingVote } from '../../types';
 import { ChallengeForm } from './ChallengeForm';
 import { EvidenceDrawer } from './EvidenceDrawer';
+import { FindingHistoryList } from './FindingHistoryList';
 import { TeamVoteBar } from './TeamVoteBar';
 
 interface FindingCardProps {
@@ -144,21 +145,7 @@ export function FindingCard({
         />
       )}
 
-      {showHistory && history.length > 0 && (
-        <ul className="mt-3 space-y-2 border-t border-slate-200 pt-3 text-xs">
-          {history.map((entry) => (
-            <li key={entry.version} className="rounded border border-slate-200 bg-slate-50 p-2.5">
-              <p className="font-semibold text-slate-900">
-                v{entry.version} ({entry.verdict}) · {entry.at.slice(0, 10)}
-              </p>
-              <p className="text-slate-700">Your challenge: {entry.userReason}</p>
-              <p className="text-slate-700">Verdict reason: {entry.reason}</p>
-              <p className="mt-1 text-slate-600">Previous title: {entry.finding.title}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-
+      {showHistory && <FindingHistoryList history={history} />}
       {showEvidence && (
         <EvidenceDrawer items={supportingItems} onToggleEvidencePrivate={onToggleEvidencePrivate} />
       )}

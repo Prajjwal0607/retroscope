@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   applyChallengeResult,
   buildChallengePrompt,
@@ -9,9 +9,10 @@ import {
 } from '../../ai';
 import { computeMonthlyMetrics, summariseMetrics } from '../../metrics';
 import { getProfile } from '../../profiles';
-import type { EvidenceItem, Finding, FindingType, FindingVote, ProfileId } from '../../types';
+import type { EvidenceItem, Finding, FindingVote, ProfileId } from '../../types';
 import { ClaimsPanel } from './ClaimsPanel';
 import { FindingCard } from './FindingCard';
+import { FindingsFilterTabs, type FilterType } from './FindingsFilterTabs';
 import { buildDemoFindings } from './demoFindings';
 
 interface FindingsScreenProps {
@@ -25,17 +26,6 @@ interface FindingsScreenProps {
   claimsResults?: ClaimCheckResult[];
   onClaimsResultsChange?: (results: ClaimCheckResult[]) => void;
 }
-
-type FilterType = 'all' | FindingType;
-
-const FILTER_TABS: ReadonlyArray<{ id: FilterType; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'pattern', label: 'Pattern' },
-  { id: 'turning_point', label: 'Turning point' },
-  { id: 'blind_spot', label: 'Blind spot' },
-  { id: 'broken_promise', label: 'Broken promise' },
-  { id: 'disagreement', label: 'Disagreement' },
-];
 
 /** Findings analysis screen with type filter tabs, challenge flow, and team voting. */
 export function FindingsScreen({
@@ -53,7 +43,6 @@ export function FindingsScreen({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [demoMode, setDemoMode] = useState(false);
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const evidenceById = useMemo(
     () => new Map(evidence.map((item) => [item.id, item])),
@@ -101,15 +90,6 @@ export function FindingsScreen({
     );
   };
 
-  const handleTabKeyDown = (index: number, event: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-    event.preventDefault();
-    const delta = event.key === 'ArrowRight' ? 1 : -1;
-    const next = (index + delta + FILTER_TABS.length) % FILTER_TABS.length;
-    setFilter(FILTER_TABS[next].id);
-    tabRefs.current[next]?.focus();
-  };
-
   return (
     <section aria-labelledby="findings-heading" className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -150,30 +130,7 @@ export function FindingsScreen({
         </div>
       )}
 
-      <div role="tablist" aria-label="Filter findings by type" className="flex flex-wrap gap-2">
-        {FILTER_TABS.map((tab, index) => {
-          const selected = filter === tab.id;
-          return (
-            <button
-              key={tab.id}
-              ref={(el) => {
-                tabRefs.current[index] = el;
-              }}
-              role="tab"
-              type="button"
-              aria-selected={selected}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => setFilter(tab.id)}
-              onKeyDown={(event) => handleTabKeyDown(index, event)}
-              className={`rounded-full px-3 py-1 text-xs font-medium ${
-                selected ? 'bg-slate-900 text-white' : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+      <FindingsFilterTabs filter={filter} onChange={setFilter} />
 
       <div role="tabpanel" className="space-y-4">
         {filtered.length === 0 ? (

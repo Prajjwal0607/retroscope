@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { callAi, mapHttpError } from '../../../src/ai/client';
+import { callAi, mapHttpError, streamAi } from '../../../src/ai/client';
+
+const mockGet = vi.fn();
+const mockSet = vi.fn();
+
+vi.mock('idb-keyval', () => ({
+  get: (...args: unknown[]) => mockGet(...args),
+  set: (...args: unknown[]) => mockSet(...args),
+}));
 
 describe('src/ai/client', () => {
   afterEach(() => {
@@ -41,5 +49,35 @@ describe('src/ai/client', () => {
     );
 
     await expect(callAi('ask', 'Why was May hard?')).rejects.toThrow('Too many requests');
+  });
+
+  it('returns cached IndexedDB response without calling fetch', async () => {
+    vi.stubGlobal('indexedDB', {});
+    mockGet.mockImplementation(async (key: string) =>
+      key.startsWith('ai:') ? { title: 'Cached', markdown: 'From cache' } : undefined,
+    );
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const res = await callAi('story', 'Tell my story', 'story');
+    expect(res).toEqual({ title: 'Cached', markdown: 'From cache' });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('streams chunks via streamAi', async () => {
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode('Part 1 '));
+        controller.enqueue(encoder.encode('Part 2'));
+        controller.close();
+      },
+    });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, body: stream }));
+
+    const chunks: string[] = [];
+    const full = await streamAi('ask', 'Why?', (c) => chunks.push(c));
+    expect(full).toBe('Part 1 Part 2');
+    expect(chunks).toEqual(['Part 1 ', 'Part 2']);
   });
 });

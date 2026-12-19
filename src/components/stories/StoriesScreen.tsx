@@ -4,7 +4,7 @@ import { computeMonthlyMetrics, summariseMetrics } from '../../metrics';
 import { filterPublicEvidence, filterPublicFindings, removeLeakedSentences } from '../../privacy';
 import { getProfile } from '../../profiles';
 import type { EvidenceItem, Finding, ProfileId } from '../../types';
-import { SafeMarkdown } from './SafeMarkdown';
+import { StoryCard } from './StoryCard';
 
 export interface StoryResult {
   title: string;
@@ -147,31 +147,12 @@ export function StoriesScreen({
       )}
 
       {story && (
-        <article className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-            <div>
-              <p className="text-xs font-medium text-emerald-800">{story.privacyStatus}</p>
-              <h3 className="mt-1 text-lg font-bold text-slate-900">{story.title}</h3>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100"
-              >
-                {copied ? 'Copied!' : 'Copy'}
-              </button>
-              <button
-                type="button"
-                onClick={handleDownload}
-                className="rounded border border-slate-900 px-3 py-1.5 text-xs font-medium text-slate-900 hover:bg-slate-100"
-              >
-                Download .md
-              </button>
-            </div>
-          </div>
-          <SafeMarkdown markdown={story.markdown} />
-        </article>
+        <StoryCard
+          story={story}
+          copied={copied}
+          onCopy={handleCopy}
+          onDownload={handleDownload}
+        />
       )}
     </section>
   );

@@ -35,7 +35,7 @@ export function SettingsScreen({ settings, onChange }: SettingsScreenProps) {
             id={keyId}
             type="password"
             value={settings.apiKey}
-            placeholder="AIza..."
+            placeholder="Enter Gemini API key"
             onChange={(event) => onChange({ ...settings, apiKey: event.target.value })}
             className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900"
           />
