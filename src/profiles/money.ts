@@ -1,0 +1,26 @@
+import type { ProfileConfig } from '../types';
+
+export const moneyProfile: ProfileConfig = {
+  id: 'money',
+  label: 'Money',
+  description: 'Expenses, invoices, and financial notes',
+  findingsFocus:
+    'Focus on income by client, time spent vs revenue earned, slow payers, spending spikes, and promises or negotiations about rates.',
+  storyAudiences: [
+    {
+      id: 'accountant',
+      label: 'Financial Summary',
+      instructions: 'Write a clear, factual summary of revenue, expenses, and cashflow patterns for the year.',
+    },
+    {
+      id: 'partner',
+      label: 'Business Partner',
+      instructions: 'Write a practical overview of client profitability, rate changes, and spending priorities.',
+    },
+  ],
+  sampleQuestions: [
+    'Which clients brought in the most income vs effort?',
+    'When did spending spike, and what drove it?',
+    'Which invoices were paid late or had rate promises broken?',
+  ],
+};

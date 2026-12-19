@@ -45,13 +45,39 @@ export type { PromiseItem as Promise };
 
 export type ConfidenceLevel = 'high' | 'medium' | 'thin';
 
+export type FindingType =
+  | 'pattern'
+  | 'turning_point'
+  | 'blind_spot'
+  | 'broken_promise'
+  | 'disagreement';
+
 export interface Finding {
   id: string;
   title: string;
   summary: string;
+  type: FindingType;
   evidenceIds: string[];
+  authors: string[];
   confidence: ConfidenceLevel;
+  caveat: string;
+  months: string[];
   isPrivate: boolean;
+}
+
+export interface StoryAudience {
+  id: string;
+  label: string;
+  instructions: string;
+}
+
+export interface ProfileConfig {
+  id: ProfileId;
+  label: string;
+  description: string;
+  findingsFocus: string;
+  storyAudiences: StoryAudience[];
+  sampleQuestions: string[];
 }
 
 export interface SampleManifestFile {

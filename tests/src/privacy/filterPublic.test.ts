@@ -9,8 +9,30 @@ describe('filterPublic', () => {
       { id: 'E2', source: 'a.md', author: 'Me', date: null, kind: 'journal', text: 'sec', isPrivate: true },
     ];
     const findings: Finding[] = [
-      { id: 'F1', title: 'Public', summary: 'ok', evidenceIds: ['E1'], confidence: 'high', isPrivate: false },
-      { id: 'F2', title: 'Private', summary: 'secret', evidenceIds: ['E2'], confidence: 'thin', isPrivate: true },
+      {
+        id: 'F1',
+        title: 'Public',
+        summary: 'ok',
+        type: 'pattern',
+        evidenceIds: ['E1'],
+        authors: ['Me'],
+        confidence: 'high',
+        caveat: '',
+        months: ['2026-01'],
+        isPrivate: false,
+      },
+      {
+        id: 'F2',
+        title: 'Private',
+        summary: 'secret',
+        type: 'blind_spot',
+        evidenceIds: ['E2'],
+        authors: ['Me'],
+        confidence: 'thin',
+        caveat: 'Only 1 item.',
+        months: ['2026-02'],
+        isPrivate: true,
+      },
     ];
 
     expect(filterPublicEvidence(items).map((i) => i.id)).toEqual(['E1']);
