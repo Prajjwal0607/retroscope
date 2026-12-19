@@ -15,7 +15,7 @@ interface NavTabsProps {
   onSelect: (screen: ScreenId) => void;
 }
 
-/** Accessible tablist navigation for switching between YearLens screens. */
+/** Accessible tablist navigation for switching between RetroScope screens. */
 export function NavTabs({ screen, onSelect }: NavTabsProps) {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 

@@ -19,7 +19,7 @@ interface UploadScreenProps {
   onPrefillRoles: (goalsText: string, claimsText: string) => void;
 }
 
-/** Upload and privacy review screen for YearLens. */
+/** Upload and privacy review screen for RetroScope. */
 export function UploadScreen({
   profile,
   onProfileChange,

@@ -20,7 +20,7 @@ export function SettingsScreen({ settings, onChange }: SettingsScreenProps) {
           Settings
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          By default YearLens uses the free-tier model configuration (and Demo mode if no server
+          By default RetroScope uses the free-tier model configuration (and Demo mode if no server
           key is set). Optionally add your own Gemini API key and preferred model here—stored only
           in your browser&apos;s IndexedDB.
         </p>

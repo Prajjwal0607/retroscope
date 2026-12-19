@@ -29,7 +29,7 @@ async function getOptionalHeaders(): Promise<Record<string, string>> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (typeof indexedDB === 'undefined') return headers;
   try {
-    const settings = await get<UserSettings>('yearlens:settings');
+    const settings = await get<UserSettings>('retroscope:settings');
     if (settings?.apiKey) headers['x-gemini-key'] = settings.apiKey;
     if (settings?.model) headers['x-gemini-model'] = settings.model;
   } catch {

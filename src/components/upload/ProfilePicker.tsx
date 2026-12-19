@@ -6,7 +6,7 @@ interface ProfilePickerProps {
   onChange: (profile: ProfileId) => void;
 }
 
-/** Radio group for selecting one of the four YearLens profiles. */
+/** Radio group for selecting one of the four RetroScope profiles. */
 export function ProfilePicker({ profile, onChange }: ProfilePickerProps) {
   return (
     <fieldset className="space-y-3">
@@ -26,7 +26,7 @@ export function ProfilePicker({ profile, onChange }: ProfilePickerProps) {
               <div className="flex items-center gap-2">
                 <input
                   type="radio"
-                  name="yearlens-profile"
+                  name="retroscope-profile"
                   value={option.id}
                   checked={checked}
                   onChange={() => onChange(option.id)}

@@ -1,4 +1,4 @@
-# YearLens
+# RetroScope
 
 > Turn a person's or a team's year into honest, evidence-backed reflection: findings you can
 > question and overrule, a realistic plan for next year, and stories that never include what
@@ -10,12 +10,12 @@
 
 People and teams scatter their year across journals, calendars, spreadsheets, project logs and
 retros. Looking back is usually shallow, biased toward recent events, unsupported by data, and
-hard to share safely. YearLens uses Gemini to make sense of all of it, ties every insight to
+hard to share safely. RetroScope uses Gemini to make sense of all of it, ties every insight to
 specific evidence, and says plainly when the evidence is thin.
 
 ## How each requirement is met
 
-| Requirement (from the problem statement) | How YearLens meets it | Where |
+| Requirement (from the problem statement) | How RetroScope meets it | Where |
 |---|---|---|
 | Person's **or team's** year | Four profiles (`personal`, `work`, `team`, `money`); every evidence item has an author | `src/profiles/`, `src/types/index.ts` |
 | Whatever the user brings: journals, calendars, CSVs, project logs, retros | Parsers for `.md`/`.txt`, `.ics` and `.csv` with date detection and IDs `E1`, `E2`… | `src/parsers/` |

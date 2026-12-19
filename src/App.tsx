@@ -24,34 +24,34 @@ const SettingsScreen = lazy(() =>
 export default function App() {
   const [screen, setScreen] = useState<ScreenId>('upload');
   const [profile, setProfile, profileMeta] = usePersistentState<ProfileId>(
-    'yearlens:profile',
+    'retroscope:profile',
     'personal',
   );
-  const [files, setFiles, filesMeta] = usePersistentState<UploadedFile[]>('yearlens:files', []);
+  const [files, setFiles, filesMeta] = usePersistentState<UploadedFile[]>('retroscope:files', []);
   const [evidence, setEvidence, evidenceMeta] = usePersistentState<EvidenceItem[]>(
-    'yearlens:evidence',
+    'retroscope:evidence',
     [],
   );
   const [findings, setFindings, findingsMeta] = usePersistentState<Finding[]>(
-    'yearlens:findings',
+    'retroscope:findings',
     [],
   );
   const [plan, setPlan, planMeta] = usePersistentState<SchemaOutputMap['plan'] | null>(
-    'yearlens:plan',
+    'retroscope:plan',
     null,
   );
   const [story, setStory, storyMeta] = usePersistentState<StoryResult | null>(
-    'yearlens:story',
+    'retroscope:story',
     null,
   );
   const [settings, setSettings, settingsMeta] = usePersistentState<UserSettings>(
-    'yearlens:settings',
+    'retroscope:settings',
     { apiKey: '', model: '' },
   );
-  const [goalsDraft, setGoalsDraft] = usePersistentState<string>('yearlens:goals-draft', '');
-  const [claimsDraft, setClaimsDraft] = usePersistentState<string>('yearlens:claims-draft', '');
+  const [goalsDraft, setGoalsDraft] = usePersistentState<string>('retroscope:goals-draft', '');
+  const [claimsDraft, setClaimsDraft] = usePersistentState<string>('retroscope:claims-draft', '');
   const [claimsResults, setClaimsResults] = usePersistentState<ClaimCheckResult[]>(
-    'yearlens:claims-results',
+    'retroscope:claims-results',
     [],
   );
   const [contents, setContents] = useState<string[]>([]);
@@ -92,7 +92,7 @@ export default function App() {
       </a>
       <header className="border-b border-slate-200 bg-white px-6 py-4">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4">
-          <h1 className="text-2xl font-bold tracking-tight">YearLens</h1>
+          <h1 className="text-2xl font-bold tracking-tight">RetroScope</h1>
           <NavTabs screen={screen} onSelect={setScreen} />
         </div>
       </header>

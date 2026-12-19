@@ -7,7 +7,7 @@ describe('StoriesScreen', () => {
   it('renders audience picker, story preview, export buttons, and passes axe checks', async () => {
     const story: StoryResult = {
       title: '2026 in Review',
-      markdown: '## Highlights\n- Shipped YearLens safely.',
+      markdown: '## Highlights\n- Shipped RetroScope safely.',
       audienceId: 'linkedin',
       privacyStatus: 'Privacy check passed',
     };

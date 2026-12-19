@@ -96,7 +96,7 @@ export function StoriesScreen({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `yearlens-${profile}-${story.audienceId}.md`;
+    link.download = `retroscope-${profile}-${story.audienceId}.md`;
     link.click();
     URL.revokeObjectURL(url);
   };
