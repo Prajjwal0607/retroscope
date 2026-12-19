@@ -212,7 +212,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     {
       ai: aiClient as AiClient | null,
       primaryModel: userModel || process.env.MODEL_PRIMARY || 'gemini-flash-latest',
-      fallbackModel: process.env.MODEL_FALLBACK || 'gemini-flash-lite-latest',
+      fallbackModel: userModel ? 'gemini-flash-lite-latest' : process.env.MODEL_FALLBACK || 'gemini-flash-lite-latest',
       allowedOrigins: process.env.ALLOWED_ORIGINS,
     },
   );
