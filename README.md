@@ -4,7 +4,7 @@
 > question and overrule, a realistic plan for next year, and stories that never include what
 > you mark private.
 
-**Live app:** https://yearlens-five.vercel.app · **Try it:** pick a profile → "Load sample year" → "Analyse my year"
+**Live app:** https://retroscope-sigma.vercel.app · **Try it:** pick a profile → "Load sample year" → "Analyse my year"
 
 ## The problem
 

@@ -10,7 +10,7 @@ function makeDeps(overrides: Partial<HandleDeps> = {}): HandleDeps {
     ai,
     primaryModel: 'gemini-2.5-flash',
     fallbackModel: 'gemini-2.0-flash',
-    allowedOrigins: 'https://yearlens-five.vercel.app',
+    allowedOrigins: 'https://retroscope-sigma.vercel.app',
     rateLimiter: new Map(),
     now: () => 1_000_000,
     ...overrides,
@@ -20,7 +20,7 @@ function makeDeps(overrides: Partial<HandleDeps> = {}): HandleDeps {
 const baseInput = {
   method: 'POST',
   contentType: 'application/json',
-  origin: 'https://yearlens-five.vercel.app',
+  origin: 'https://retroscope-sigma.vercel.app',
   ip: '1.2.3.4',
   body: { task: 'story', prompt: 'Write a story', schemaName: 'story' },
 };
