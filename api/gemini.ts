@@ -114,8 +114,11 @@ function mapTerminalError(status: number | 'timeout' | 'error'): HandleResult {
   if (status === 404) {
     return { status: 404, json: { error: 'Model not available. Choose another model in Settings.' } };
   }
-  if (status === 400 || status === 401 || status === 403) {
+  if (status === 401 || status === 403) {
     return { status: 401, json: { error: 'API key was rejected or invalid. Check Settings.' } };
+  }
+  if (status === 400) {
+    return { status: 400, json: { error: 'Gemini rejected the request parameters or model config.' } };
   }
   if (status === 429) {
     return { status: 429, json: { error: 'Gemini quota exceeded. Wait a minute or use Demo mode.' } };
@@ -159,8 +162,8 @@ export async function handleRequest(input: HandleInput, deps: HandleDeps): Promi
       config.responseMimeType = 'application/json';
       config.responseSchema = GEMINI_SCHEMAS[schemaName];
       config.maxOutputTokens = MAX_OUTPUT_TOKENS[schemaName];
-      if (!model.includes('gemini-3')) {
-        config.thinkingConfig = { thinkingBudget: model.includes('pro') ? 128 : 0 };
+      if (model === 'gemini-2.5-flash') {
+        config.thinkingConfig = { thinkingBudget: 0 };
       }
     }
     try {
