@@ -70,6 +70,15 @@ function isRateLimited(limiter: Map<string, number[]>, ip: string, now: number):
   return false;
 }
 
+/** Extract numeric HTTP status from an upstream AI error without leaking details. */
+function getUpstreamStatus(err: unknown): number | null {
+  if (typeof err === 'object' && err !== null && 'status' in err) {
+    const s = (err as { status?: unknown }).status;
+    if (typeof s === 'number') return s;
+  }
+  return null;
+}
+
 /** Pure, unit-testable handler for /api/gemini requests. */
 export async function handleRequest(input: HandleInput, deps: HandleDeps): Promise<HandleResult> {
   if (input.method !== 'POST') return { status: 405, json: { error: 'Method not allowed.' } };
@@ -119,10 +128,17 @@ export async function handleRequest(input: HandleInput, deps: HandleDeps): Promi
 
   try {
     return await runModel(deps.primaryModel);
-  } catch {
+  } catch (primaryErr: unknown) {
     try {
       return await runModel(deps.fallbackModel);
-    } catch {
+    } catch (fallbackErr: unknown) {
+      const code = getUpstreamStatus(fallbackErr) ?? getUpstreamStatus(primaryErr);
+      if (code === 400 || code === 401 || code === 403) {
+        return { status: 401, json: { error: 'API key was rejected. Check your key in Settings or use Demo mode.' } };
+      }
+      if (code === 429) {
+        return { status: 429, json: { error: 'Gemini quota exceeded. Wait a minute or use Demo mode.' } };
+      }
       return { status: 502, json: { error: 'AI request failed. Please try again or use Demo mode.' } };
     }
   }

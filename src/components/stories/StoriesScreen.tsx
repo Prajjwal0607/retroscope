@@ -141,8 +141,23 @@ export function StoriesScreen({
       </div>
 
       {error && (
-        <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900">
-          {error}
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => {
+              onStoryChange({
+                title: `Demo Story (${selectedAudience.label})`,
+                markdown: `## Year in Review\n- Loaded ${evidence.length} evidence items.\n- Precomputed Demo mode output (no private items included).`,
+                audienceId: selectedAudience.id,
+                privacyStatus: 'Demo mode — Privacy check passed',
+              });
+              setError(null);
+            }}
+            className="rounded border border-red-700 bg-white px-3 py-1 text-xs font-medium text-red-900 hover:bg-red-100"
+          >
+            Load demo story
+          </button>
         </div>
       )}
 

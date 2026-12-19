@@ -91,8 +91,39 @@ export function PlanScreen({
       </div>
 
       {error && (
-        <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900">
-          {error}
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => {
+              const firstEvidence = evidence[0]?.id ?? 'E1';
+              const goals = goalsDraft.split('\n').map((l) => l.trim()).filter(Boolean);
+              onPlanChange({
+                goalAudit: (goals.length > 0 ? goals : ['Sample goal']).map((goal) => ({
+                  goal,
+                  status: 'drifted',
+                  evidenceIds: [firstEvidence],
+                  note: 'Precomputed Demo mode audit.',
+                })),
+                goals: [
+                  {
+                    title: 'Demo: Protect focus blocks',
+                    why: 'Precomputed demo output based on your uploaded year.',
+                    findingIds: findings[0] ? [findings[0].id] : [],
+                    quarter: 'Q1',
+                    firstStep: 'Block 2 hours every Tuesday morning.',
+                    sizeNote: 'Sized to observed weekly capacity.',
+                  },
+                ],
+                earlyWarnings: [{ signal: 'Repeated late-evening events', evidenceIds: [firstEvidence] }],
+                premortem: [{ risk: 'Scope creep in Q3', evidenceIds: [firstEvidence], prevention: 'Cap active projects at 2.' }],
+              });
+              setError(null);
+            }}
+            className="rounded border border-red-700 bg-white px-3 py-1 text-xs font-medium text-red-900 hover:bg-red-100"
+          >
+            Load demo plan
+          </button>
         </div>
       )}
 

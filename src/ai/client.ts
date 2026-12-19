@@ -9,6 +9,8 @@ export function mapHttpError(status: number, serverError?: string): string {
   switch (status) {
     case 400:
       return 'The request was invalid or too large. Try fewer files.';
+    case 401:
+      return 'Gemini API key was rejected. Check your key in Settings or use Demo mode.';
     case 403:
       return 'Request blocked by origin policy.';
     case 415:
