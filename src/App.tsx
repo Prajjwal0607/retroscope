@@ -1,4 +1,5 @@
 import { lazy, Suspense, useRef, useState } from 'react';
+import type { SchemaOutputMap } from '../shared/schemas';
 import { UploadScreen } from './components/upload';
 import { usePersistentState } from './storage';
 import type { EvidenceItem, Finding, ProfileId, UploadedFile, UserSettings } from './types';
@@ -6,15 +7,19 @@ import type { EvidenceItem, Finding, ProfileId, UploadedFile, UserSettings } fro
 const FindingsScreen = lazy(() =>
   import('./components/findings').then((m) => ({ default: m.FindingsScreen })),
 );
+const PlanScreen = lazy(() =>
+  import('./components/plan').then((m) => ({ default: m.PlanScreen })),
+);
 const SettingsScreen = lazy(() =>
   import('./components/settings').then((m) => ({ default: m.SettingsScreen })),
 );
 
-type ScreenId = 'upload' | 'findings' | 'settings';
+type ScreenId = 'upload' | 'findings' | 'plan' | 'settings';
 
 const SCREENS: ReadonlyArray<{ id: ScreenId; label: string }> = [
   { id: 'upload', label: 'Upload' },
   { id: 'findings', label: 'Findings' },
+  { id: 'plan', label: 'Plan' },
   { id: 'settings', label: 'Settings' },
 ];
 
@@ -34,11 +39,15 @@ export default function App() {
     'yearlens:findings',
     [],
   );
+  const [plan, setPlan, planMeta] = usePersistentState<SchemaOutputMap['plan'] | null>(
+    'yearlens:plan',
+    null,
+  );
   const [settings, setSettings, settingsMeta] = usePersistentState<UserSettings>(
     'yearlens:settings',
     { apiKey: '', model: '' },
   );
-  const [, setGoalsDraft] = usePersistentState<string>('yearlens:goals-draft', '');
+  const [goalsDraft, setGoalsDraft] = usePersistentState<string>('yearlens:goals-draft', '');
   const [, setClaimsDraft] = usePersistentState<string>('yearlens:claims-draft', '');
   const [contents, setContents] = useState<string[]>([]);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -48,6 +57,7 @@ export default function App() {
     filesMeta.saveError ??
     evidenceMeta.saveError ??
     findingsMeta.saveError ??
+    planMeta.saveError ??
     settingsMeta.saveError;
 
   const handleToggleEvidencePrivate = (id: string, isPrivate: boolean) => {
@@ -91,9 +101,7 @@ export default function App() {
                     onClick={() => setScreen(tab.id)}
                     onKeyDown={(event) => handleTabKeyDown(index, event)}
                     className={`rounded-md px-3 py-1.5 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900 ${
-                      selected
-                        ? 'bg-slate-900 text-white'
-                        : 'text-slate-700 hover:bg-slate-100'
+                      selected ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'
                     }`}
                   >
                     {tab.label}
@@ -137,6 +145,18 @@ export default function App() {
                 findings={findings}
                 onFindingsChange={setFindings}
                 onToggleEvidencePrivate={handleToggleEvidencePrivate}
+              />
+            )}
+            {screen === 'plan' && (
+              <PlanScreen
+                profile={profile}
+                evidence={evidence}
+                findings={findings}
+                goalsDraft={goalsDraft}
+                onGoalsDraftChange={setGoalsDraft}
+                plan={plan}
+                onPlanChange={setPlan}
+                onNavigateToFindings={() => setScreen('findings')}
               />
             )}
             {screen === 'settings' && (
