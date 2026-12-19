@@ -2,9 +2,10 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { SchemaOutputMap } from '../shared/schemas';
 import type { ClaimCheckResult } from './ai';
 import { NavTabs, type ScreenId } from './components/NavTabs';
+import { AuthScreen } from './components/auth';
 import type { StoryResult } from './components/stories';
 import { UploadScreen } from './components/upload';
-import { usePersistentState } from './storage';
+import { usePersistentState, type AuthSession } from './storage';
 import type { EvidenceItem, Finding, ProfileId, UploadedFile, UserSettings } from './types';
 
 const FindingsScreen = lazy(() =>
@@ -22,6 +23,10 @@ const SettingsScreen = lazy(() =>
 
 /** Root application shell with persistent state, tab navigation, and lazy screens. */
 export default function App() {
+  const [session, setSession, sessionMeta] = usePersistentState<AuthSession | null>(
+    'retroscope:session',
+    null,
+  );
   const [screen, setScreen] = useState<ScreenId>('upload');
   const [profile, setProfile, profileMeta] = usePersistentState<ProfileId>(
     'retroscope:profile',
@@ -70,6 +75,7 @@ export default function App() {
   }, [screen]);
 
   const saveError =
+    sessionMeta.saveError ??
     profileMeta.saveError ??
     filesMeta.saveError ??
     evidenceMeta.saveError ??
@@ -93,7 +99,21 @@ export default function App() {
       <header className="border-b border-slate-200 bg-white px-6 py-4">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4">
           <h1 className="text-2xl font-bold tracking-tight">RetroScope</h1>
-          <NavTabs screen={screen} onSelect={setScreen} />
+          {session && (
+            <div className="flex flex-wrap items-center gap-4">
+              <NavTabs screen={screen} onSelect={setScreen} />
+              <div className="flex items-center gap-2 text-xs text-slate-700">
+                <span>Signed in: {session.userId}</span>
+                <button
+                  type="button"
+                  onClick={() => setSession(null)}
+                  className="rounded border border-slate-300 px-2 py-1 font-medium text-slate-800 hover:bg-slate-100"
+                >
+                  Sign out
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </header>
       <main ref={mainRef} id="main" tabIndex={-1} className="mx-auto max-w-5xl space-y-6 px-6 py-8">
@@ -102,6 +122,9 @@ export default function App() {
             {saveError}
           </div>
         )}
+        {!session ? (
+          <AuthScreen onAuthenticated={setSession} />
+        ) : (
         <div role="tabpanel">
           <Suspense fallback={<p className="text-sm text-slate-600">Loading screen…</p>}>
             {screen === 'upload' && (
@@ -161,6 +184,7 @@ export default function App() {
             )}
           </Suspense>
         </div>
+        )}
       </main>
     </div>
   );
