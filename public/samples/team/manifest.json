@@ -1,0 +1,23 @@
+{
+  "profile": "team",
+  "year": 2026,
+  "files": [
+    {
+      "name": "team-year-2026-incidents-and-logs.csv",
+      "author": "Team",
+      "kind": "csv"
+    },
+    {
+      "name": "goals-2026.md",
+      "author": "Alex",
+      "kind": "journal",
+      "role": "goals"
+    },
+    {
+      "name": "claims-2026.md",
+      "author": "Alex",
+      "kind": "journal",
+      "role": "claims"
+    }
+  ]
+}
