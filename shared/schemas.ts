@@ -3,7 +3,7 @@ import { GEMINI_SCHEMAS } from './geminiSchemas';
 
 export { GEMINI_SCHEMAS };
 
-export const SCHEMA_NAMES = ['findings', 'challenge', 'plan', 'story', 'audit'] as const;
+export const SCHEMA_NAMES = ['findings', 'challenge', 'plan', 'story', 'audit', 'claims'] as const;
 export type SchemaName = (typeof SCHEMA_NAMES)[number];
 
 export const findingSchema = z.object({
@@ -80,12 +80,24 @@ export const auditSchema = z.object({
   passed: z.boolean(),
 });
 
+export const claimsSchema = z.object({
+  claims: z.array(
+    z.object({
+      claim: z.string(),
+      status: z.enum(['supported', 'weak', 'no_evidence']),
+      evidenceIds: z.array(z.string()),
+      note: z.string(),
+    }),
+  ),
+});
+
 export const ZOD_SCHEMAS = {
   findings: findingsSchema,
   challenge: challengeSchema,
   plan: planSchema,
   story: storySchema,
   audit: auditSchema,
+  claims: claimsSchema,
 } as const;
 
 export type SchemaOutputMap = {
@@ -94,6 +106,7 @@ export type SchemaOutputMap = {
   plan: z.infer<typeof planSchema>;
   story: z.infer<typeof storySchema>;
   audit: z.infer<typeof auditSchema>;
+  claims: z.infer<typeof claimsSchema>;
 };
 
 export type ValidatedFinding = z.infer<typeof findingSchema>;

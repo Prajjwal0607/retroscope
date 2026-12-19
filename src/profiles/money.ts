@@ -20,7 +20,8 @@ export const moneyProfile: ProfileConfig = {
     {
       id: 'partner',
       label: 'Public / Partner Overview',
-      instructions: 'Write a practical overview of client profitability, rate changes, and spending priorities.',
+      instructions:
+        'Write a practical overview of client profitability, rate changes, and spending priorities. Hide exact currency amounts and figures; describe trends and ratios instead.',
     },
   ],
   sampleQuestions: [

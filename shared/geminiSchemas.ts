@@ -114,4 +114,23 @@ export const GEMINI_SCHEMAS = {
     },
     required: ['leaks', 'passed'],
   },
+  claims: {
+    type: Type.OBJECT,
+    properties: {
+      claims: {
+        type: Type.ARRAY,
+        items: {
+          type: Type.OBJECT,
+          properties: {
+            claim: { type: Type.STRING },
+            status: { type: Type.STRING, enum: ['supported', 'weak', 'no_evidence'] },
+            evidenceIds: { type: Type.ARRAY, items: { type: Type.STRING } },
+            note: { type: Type.STRING },
+          },
+          required: ['claim', 'status', 'evidenceIds', 'note'],
+        },
+      },
+    },
+    required: ['claims'],
+  },
 } satisfies Record<string, Schema>;

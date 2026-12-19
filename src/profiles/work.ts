@@ -14,8 +14,8 @@ export const workProfile: ProfileConfig = {
     },
     {
       id: 'manager',
-      label: 'Manager / Performance Review',
-      instructions: 'Write an evidence-backed self-review highlighting measurable impact, growth, and scope.',
+      label: 'Self-review for my manager',
+      instructions: 'Write an evidence-backed self-review for your manager highlighting measurable impact, growth, and scope.',
     },
     {
       id: 'linkedin',

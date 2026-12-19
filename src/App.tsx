@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import type { SchemaOutputMap } from '../shared/schemas';
+import type { ClaimCheckResult } from './ai';
 import type { StoryResult } from './components/stories';
 import { UploadScreen } from './components/upload';
 import { usePersistentState } from './storage';
@@ -57,7 +58,11 @@ export default function App() {
     { apiKey: '', model: '' },
   );
   const [goalsDraft, setGoalsDraft] = usePersistentState<string>('yearlens:goals-draft', '');
-  const [, setClaimsDraft] = usePersistentState<string>('yearlens:claims-draft', '');
+  const [claimsDraft, setClaimsDraft] = usePersistentState<string>('yearlens:claims-draft', '');
+  const [claimsResults, setClaimsResults] = usePersistentState<ClaimCheckResult[]>(
+    'yearlens:claims-results',
+    [],
+  );
   const [contents, setContents] = useState<string[]>([]);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -155,6 +160,10 @@ export default function App() {
                 findings={findings}
                 onFindingsChange={setFindings}
                 onToggleEvidencePrivate={handleToggleEvidencePrivate}
+                claimsDraft={claimsDraft}
+                onClaimsDraftChange={setClaimsDraft}
+                claimsResults={claimsResults}
+                onClaimsResultsChange={setClaimsResults}
               />
             )}
             {screen === 'plan' && (

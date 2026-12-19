@@ -1,6 +1,8 @@
-import type { ValidatedFinding } from '../../shared/schemas';
+import type { SchemaOutputMap, ValidatedFinding } from '../../shared/schemas';
 import { THIN_EVIDENCE_THRESHOLD } from '../config';
 import type { EvidenceItem } from '../types';
+
+export type ClaimCheckResult = SchemaOutputMap['claims']['claims'][number];
 
 const BRACKET_GROUP_RE = /\[([^\]]+)\]/g;
 const EVIDENCE_ID_RE = /\bE\d+\b/g;
@@ -75,4 +77,27 @@ export function extractCitations(text: string): string[] {
   }
 
   return citations;
+}
+
+/** Validate claim check results against real evidence IDs and thin-evidence threshold. */
+export function validateClaims(
+  claims: ReadonlyArray<ClaimCheckResult>,
+  evidence: ReadonlyArray<Pick<EvidenceItem, 'id'>>,
+): ClaimCheckResult[] {
+  const validSet = new Set(evidence.map((e) => e.id));
+  return claims.map((entry) => {
+    const seen = new Set<string>();
+    const evidenceIds = entry.evidenceIds.filter((id) => {
+      if (!validSet.has(id) || seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+    const status: ClaimCheckResult['status'] =
+      evidenceIds.length === 0
+        ? 'no_evidence'
+        : evidenceIds.length < THIN_EVIDENCE_THRESHOLD && entry.status === 'supported'
+          ? 'weak'
+          : entry.status;
+    return { ...entry, evidenceIds, status };
+  });
 }

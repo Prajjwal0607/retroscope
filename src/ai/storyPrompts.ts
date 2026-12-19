@@ -62,3 +62,27 @@ export function buildAuditPrompt(
     '</story>',
   ].join('\n');
 }
+
+/** Build a prompt to check user claims against uploaded evidence. */
+export function buildClaimsPrompt(
+  claims: string[],
+  items: ReadonlyArray<EvidenceItem>,
+): string {
+  const claimLines = claims.map((c, i) => `${i + 1}. ${c}`).join('\n');
+  const evidenceLines = items
+    .map((item) => `[${item.id}] ${item.date ?? 'unknown-date'} | ${item.author} | ${item.source} | ${item.text}`)
+    .join('\n');
+
+  return [
+    'Check each claim below against the evidence. Do not invent support.',
+    'For each claim, return status "supported" (3+ solid items), "weak" (1-2 items or partial), or "no_evidence" (0 items), exact evidenceIds, and a short note.',
+    '',
+    '<claims>',
+    claimLines,
+    '</claims>',
+    '',
+    '<evidence>',
+    evidenceLines,
+    '</evidence>',
+  ].join('\n');
+}

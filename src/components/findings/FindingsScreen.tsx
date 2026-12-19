@@ -5,10 +5,12 @@ import {
   buildFindingsPrompt,
   callAi,
   validateFindings,
+  type ClaimCheckResult,
 } from '../../ai';
 import { computeMonthlyMetrics, summariseMetrics } from '../../metrics';
 import { getProfile } from '../../profiles';
 import type { EvidenceItem, Finding, FindingType, FindingVote, ProfileId } from '../../types';
+import { ClaimsPanel } from './ClaimsPanel';
 import { FindingCard } from './FindingCard';
 import { buildDemoFindings } from './demoFindings';
 
@@ -18,6 +20,10 @@ interface FindingsScreenProps {
   findings: Finding[];
   onFindingsChange: (findings: Finding[]) => void;
   onToggleEvidencePrivate: (id: string, isPrivate: boolean) => void;
+  claimsDraft?: string;
+  onClaimsDraftChange?: (value: string) => void;
+  claimsResults?: ClaimCheckResult[];
+  onClaimsResultsChange?: (results: ClaimCheckResult[]) => void;
 }
 
 type FilterType = 'all' | FindingType;
@@ -38,6 +44,10 @@ export function FindingsScreen({
   findings,
   onFindingsChange,
   onToggleEvidencePrivate,
+  claimsDraft = '',
+  onClaimsDraftChange,
+  claimsResults = [],
+  onClaimsResultsChange,
 }: FindingsScreenProps) {
   const [filter, setFilter] = useState<FilterType>('all');
   const [loading, setLoading] = useState(false);
@@ -190,6 +200,16 @@ export function FindingsScreen({
           ))
         )}
       </div>
+
+      {onClaimsDraftChange && onClaimsResultsChange && (
+        <ClaimsPanel
+          evidence={evidence}
+          claimsDraft={claimsDraft}
+          onClaimsDraftChange={onClaimsDraftChange}
+          results={claimsResults}
+          onResultsChange={onClaimsResultsChange}
+        />
+      )}
     </section>
   );
 }
