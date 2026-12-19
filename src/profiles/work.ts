@@ -8,8 +8,13 @@ export const workProfile: ProfileConfig = {
     'Focus on concrete achievements with proof, signs of overload or late meetings, professional growth, and claims without evidence.',
   storyAudiences: [
     {
+      id: 'private',
+      label: 'Private (Personal Notes)',
+      instructions: 'Write a candid, unfiltered work reflection for your private notes.',
+    },
+    {
       id: 'manager',
-      label: 'Performance Review',
+      label: 'Manager / Performance Review',
       instructions: 'Write an evidence-backed self-review highlighting measurable impact, growth, and scope.',
     },
     {

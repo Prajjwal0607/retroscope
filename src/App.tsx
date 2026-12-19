@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import type { SchemaOutputMap } from '../shared/schemas';
+import type { StoryResult } from './components/stories';
 import { UploadScreen } from './components/upload';
 import { usePersistentState } from './storage';
 import type { EvidenceItem, Finding, ProfileId, UploadedFile, UserSettings } from './types';
@@ -10,16 +11,20 @@ const FindingsScreen = lazy(() =>
 const PlanScreen = lazy(() =>
   import('./components/plan').then((m) => ({ default: m.PlanScreen })),
 );
+const StoriesScreen = lazy(() =>
+  import('./components/stories').then((m) => ({ default: m.StoriesScreen })),
+);
 const SettingsScreen = lazy(() =>
   import('./components/settings').then((m) => ({ default: m.SettingsScreen })),
 );
 
-type ScreenId = 'upload' | 'findings' | 'plan' | 'settings';
+type ScreenId = 'upload' | 'findings' | 'plan' | 'stories' | 'settings';
 
 const SCREENS: ReadonlyArray<{ id: ScreenId; label: string }> = [
   { id: 'upload', label: 'Upload' },
   { id: 'findings', label: 'Findings' },
   { id: 'plan', label: 'Plan' },
+  { id: 'stories', label: 'Stories' },
   { id: 'settings', label: 'Settings' },
 ];
 
@@ -43,6 +48,10 @@ export default function App() {
     'yearlens:plan',
     null,
   );
+  const [story, setStory, storyMeta] = usePersistentState<StoryResult | null>(
+    'yearlens:story',
+    null,
+  );
   const [settings, setSettings, settingsMeta] = usePersistentState<UserSettings>(
     'yearlens:settings',
     { apiKey: '', model: '' },
@@ -58,6 +67,7 @@ export default function App() {
     evidenceMeta.saveError ??
     findingsMeta.saveError ??
     planMeta.saveError ??
+    storyMeta.saveError ??
     settingsMeta.saveError;
 
   const handleToggleEvidencePrivate = (id: string, isPrivate: boolean) => {
@@ -157,6 +167,15 @@ export default function App() {
                 plan={plan}
                 onPlanChange={setPlan}
                 onNavigateToFindings={() => setScreen('findings')}
+              />
+            )}
+            {screen === 'stories' && (
+              <StoriesScreen
+                profile={profile}
+                evidence={evidence}
+                findings={findings}
+                story={story}
+                onStoryChange={setStory}
               />
             )}
             {screen === 'settings' && (

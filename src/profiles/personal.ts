@@ -8,6 +8,11 @@ export const personalProfile: ProfileConfig = {
     'Focus on energy levels, health habits, relationships, money stress, and key turning points across the year.',
   storyAudiences: [
     {
+      id: 'private',
+      label: 'Private (Personal Archive)',
+      instructions: 'Write an honest, unfiltered reflection for your private archive; all evidence may be included.',
+    },
+    {
       id: 'self',
       label: 'Future Me',
       instructions: 'Write an honest, warm, grounded letter to yourself about what this year taught you.',

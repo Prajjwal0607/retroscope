@@ -8,13 +8,18 @@ export const moneyProfile: ProfileConfig = {
     'Focus on income by client, time spent vs revenue earned, slow payers, spending spikes, and promises or negotiations about rates.',
   storyAudiences: [
     {
+      id: 'private',
+      label: 'Private (Full Ledger)',
+      instructions: 'Write a complete private financial reflection including sensitive figures.',
+    },
+    {
       id: 'accountant',
-      label: 'Financial Summary',
+      label: 'Accountant / Financial Summary',
       instructions: 'Write a clear, factual summary of revenue, expenses, and cashflow patterns for the year.',
     },
     {
       id: 'partner',
-      label: 'Business Partner',
+      label: 'Public / Partner Overview',
       instructions: 'Write a practical overview of client profitability, rate changes, and spending priorities.',
     },
   ],
