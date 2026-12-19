@@ -10,6 +10,8 @@ export interface EvidenceItem {
   kind: EvidenceKind;
   text: string;
   isPrivate: boolean;
+  isRollup?: boolean;
+  coversIds?: string[];
 }
 
 export interface UploadedFile {

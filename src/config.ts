@@ -4,6 +4,7 @@ export const MAX_FILE_BYTES = 2 * 1024 * 1024;
 export const MAX_FILES = 20;
 export const MAX_EVIDENCE_ITEMS = 800;
 export const MAX_ITEM_CHARS = 300;
+export const MAX_FINDINGS_PROMPT_CHARS = 60_000;
 export const SAVE_DEBOUNCE_MS = 300;
 export const THIN_EVIDENCE_THRESHOLD = 3;
 export const LATE_HOUR = 19;

@@ -16,9 +16,11 @@ describe('src/ai/client', () => {
   });
 
   it('maps HTTP status codes to friendly messages', () => {
-    expect(mapHttpError(429)).toContain('Too many requests');
+    expect(mapHttpError(429)).toContain('Quota exceeded');
     expect(mapHttpError(403)).toContain('origin policy');
+    expect(mapHttpError(404)).toContain('Model not available');
     expect(mapHttpError(503)).toContain('Settings');
+    expect(mapHttpError(504)).toContain('Timeout');
     expect(mapHttpError(502)).toContain('Demo mode');
   });
 
@@ -48,7 +50,7 @@ describe('src/ai/client', () => {
       }),
     );
 
-    await expect(callAi('ask', 'Why was May hard?')).rejects.toThrow('Too many requests');
+    await expect(callAi('ask', 'Why was May hard?')).rejects.toThrow('Quota exceeded');
   });
 
   it('returns cached IndexedDB response without calling fetch', async () => {

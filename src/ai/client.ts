@@ -10,15 +10,19 @@ export function mapHttpError(status: number, serverError?: string): string {
     case 400:
       return 'The request was invalid or too large. Try fewer files.';
     case 401:
-      return 'Gemini API key was rejected. Check your key in Settings or use Demo mode.';
+      return 'Key error: API key was rejected or invalid. Check Settings.';
     case 403:
       return 'Request blocked by origin policy.';
+    case 404:
+      return 'Model not available: selected model was not found. Choose another in Settings.';
     case 415:
       return 'Unsupported request format.';
     case 429:
-      return 'Too many requests. Please wait a minute and try again.';
+      return 'Quota exceeded: too many requests. Wait a minute and retry.';
     case 503:
-      return 'No API key is configured. Add one in Settings or use Demo mode.';
+      return 'Key missing: no API key is configured. Add one in Settings or use Demo mode.';
+    case 504:
+      return 'Timeout: AI request took too long. Retry or use Demo mode.';
     case 502:
       return 'AI service is temporarily unavailable. Try again or use Demo mode.';
     default:

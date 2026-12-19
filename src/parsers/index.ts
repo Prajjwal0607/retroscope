@@ -2,6 +2,7 @@ import { MAX_EVIDENCE_ITEMS, MAX_ITEM_CHARS } from '../config';
 import type { EvidenceItem, ParseResult, UploadedFile } from '../types';
 import { parseCsvFile } from './csv';
 import { parseIcsFile } from './ics';
+import { createMonthlyRollups } from './rollup';
 import { parseTextFile, type RawEvidenceItem } from './text';
 
 type ParserFn = (content: string, fileName: string, author: string) => RawEvidenceItem[];
@@ -25,7 +26,7 @@ function truncateText(text: string): string {
   return `${text.slice(0, MAX_ITEM_CHARS - 1)}…`;
 }
 
-/** Parse uploaded files into sequentially numbered evidence items and warnings. */
+/** Parse uploaded files into sequentially numbered evidence items, monthly rollups, and warnings. */
 export function parseFiles(files: UploadedFile[], contents: string[]): ParseResult {
   const items: EvidenceItem[] = [];
   const warnings: string[] = [];
@@ -50,7 +51,8 @@ export function parseFiles(files: UploadedFile[], contents: string[]): ParseResu
     for (const raw of rawItems) {
       if (items.length >= MAX_EVIDENCE_ITEMS) {
         warnings.push(`Reached limit of ${MAX_EVIDENCE_ITEMS} evidence items; extra items skipped.`);
-        return { items, warnings };
+        const rollups = createMonthlyRollups(items, items.length + 1);
+        return { items: [...items, ...rollups], warnings };
       }
       items.push({
         ...raw,
@@ -60,5 +62,6 @@ export function parseFiles(files: UploadedFile[], contents: string[]): ParseResu
     }
   }
 
-  return { items, warnings };
+  const rollups = createMonthlyRollups(items, items.length + 1);
+  return { items: [...items, ...rollups], warnings };
 }

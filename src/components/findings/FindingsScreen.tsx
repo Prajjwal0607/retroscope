@@ -114,19 +114,29 @@ export function FindingsScreen({
       {error && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900">
           <span>{error}</span>
-          {evidence.length > 0 && (
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                onFindingsChange(buildDemoFindings(evidence));
-                setDemoMode(true);
-                setError(null);
-              }}
-              className="rounded border border-red-700 bg-white px-3 py-1 text-xs font-medium text-red-900 hover:bg-red-100"
+              disabled={evidence.length === 0 || loading}
+              onClick={handleAnalyse}
+              className="rounded border border-red-700 bg-white px-3 py-1 text-xs font-medium text-red-900 hover:bg-red-100 disabled:opacity-50"
             >
-              Load demo findings
+              Retry
             </button>
-          )}
+            {evidence.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  onFindingsChange(buildDemoFindings(evidence));
+                  setDemoMode(true);
+                  setError(null);
+                }}
+                className="rounded border border-red-700 bg-white px-3 py-1 text-xs font-medium text-red-900 hover:bg-red-100"
+              >
+                Load demo findings
+              </button>
+            )}
+          </div>
         </div>
       )}
 

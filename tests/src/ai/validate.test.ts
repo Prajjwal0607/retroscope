@@ -61,6 +61,31 @@ describe('validateFindings', () => {
       authors: ['Me', 'Alex'],
     });
   });
+
+  it('accepts monthly rollup IDs', () => {
+    const result = validateFindings(
+      [
+        {
+          id: 'F-R',
+          title: 'Monthly spike',
+          summary: 'March incidents',
+          type: 'pattern',
+          evidenceIds: ['E10', 'E11', 'E12'],
+          authors: [],
+          confidence: 'medium',
+          caveat: '',
+          months: ['2026-03'],
+        },
+      ],
+      [
+        { id: 'E10', author: 'Alex' },
+        { id: 'E11', author: 'Sam' },
+        { id: 'E12', author: 'Priya' },
+      ],
+    );
+    expect(result).toHaveLength(1);
+    expect(result[0].evidenceIds).toEqual(['E10', 'E11', 'E12']);
+  });
 });
 
 describe('extractCitations', () => {

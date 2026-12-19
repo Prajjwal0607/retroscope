@@ -147,7 +147,11 @@ export function FindingCard({
 
       {showHistory && <FindingHistoryList history={history} />}
       {showEvidence && (
-        <EvidenceDrawer items={supportingItems} onToggleEvidencePrivate={onToggleEvidencePrivate} />
+        <EvidenceDrawer
+          items={supportingItems}
+          evidenceById={evidenceById}
+          onToggleEvidencePrivate={onToggleEvidencePrivate}
+        />
       )}
     </article>
   );

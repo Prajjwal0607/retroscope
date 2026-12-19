@@ -51,6 +51,7 @@ export function findPromises(items: ReadonlyArray<EvidenceItem>): PromiseItem[] 
 
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
+    if (item.isRollup) continue;
     const sentences = item.text
       .split(/(?<=[.!?])\s+|\n+/)
       .map((s) => s.trim())

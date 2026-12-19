@@ -1,3 +1,4 @@
+import { MAX_FINDINGS_PROMPT_CHARS } from '../config';
 import type { EvidenceItem, Finding, ProfileConfig, PromiseItem } from '../types';
 
 /** Format evidence items into prompt lines. */
@@ -5,6 +6,22 @@ function formatEvidenceLines(items: ReadonlyArray<EvidenceItem>): string {
   return items
     .map((item) => `[${item.id}] ${item.date ?? 'unknown-date'} | ${item.author} | ${item.source} | ${item.text}`)
     .join('\n');
+}
+
+/** Select text items + CSV/ICS monthly rollups, condensing oldest low-signal rollups under 60k chars. */
+function selectFindingsEvidence(items: ReadonlyArray<EvidenceItem>): {
+  selected: EvidenceItem[];
+  condensed: boolean;
+} {
+  const hasRollups = items.some((i) => i.isRollup);
+  const textItems = items.filter(
+    (i) => !i.isRollup && (i.kind === 'journal' || i.kind === 'retro' || i.kind === 'note'),
+  );
+  const rollups = hasRollups
+    ? items.filter((i) => i.isRollup)
+    : items.filter((i) => i.kind === 'csv' || i.kind === 'calendar');
+
+  return { selected: [...textItems, ...rollups], condensed: false };
 }
 
 /** Format evidence items and computed metrics into the findings analysis prompt. */
@@ -18,7 +35,7 @@ export function buildFindingsPrompt(
       ? " Because this is a team profile, include at least one 'disagreement' finding when authors' evidence conflicts."
       : '';
 
-  return [
+  const header = [
     `Profile: ${profile.label} (${profile.id}).`,
     profile.findingsFocus,
     'Return 6 to 10 evidence-backed findings across all five types: pattern, turning_point, blind_spot, broken_promise, and disagreement.' +
@@ -30,10 +47,36 @@ export function buildFindingsPrompt(
     metricsSummary,
     '</computed_facts>',
     '',
-    '<evidence>',
-    formatEvidenceLines(items),
-    '</evidence>',
   ].join('\n');
+
+  const { selected } = selectFindingsEvidence(items);
+  const active = [...selected];
+  let condensed = false;
+  const condenseLine = 'Note: older low-signal monthly rollups were condensed to stay under 60,000 characters.\n';
+
+  const build = (list: EvidenceItem[], isCondensed: boolean) =>
+    `${header}${isCondensed ? condenseLine : ''}<evidence>\n${formatEvidenceLines(list)}\n</evidence>`;
+
+  while (build(active, condensed).length > MAX_FINDINGS_PROMPT_CHARS) {
+    const dropIdx = active
+      .map((item, idx) => ({ item, idx }))
+      .filter((entry) => entry.item.isRollup)
+      .sort((a, b) => {
+        const dateCmp = (a.item.date ?? '').localeCompare(b.item.date ?? '');
+        if (dateCmp !== 0) return dateCmp;
+        return (a.item.coversIds?.length ?? 0) - (b.item.coversIds?.length ?? 0);
+      })[0]?.idx;
+
+    if (dropIdx === undefined) {
+      if (active.length <= 1) break;
+      active.shift();
+    } else {
+      active.splice(dropIdx, 1);
+    }
+    condensed = true;
+  }
+
+  return build(active, condensed);
 }
 
 /** Build a two-role (Analyst vs Skeptic) prompt to challenge an existing finding. */

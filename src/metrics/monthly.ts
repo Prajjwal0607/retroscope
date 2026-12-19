@@ -64,6 +64,7 @@ export function computeMonthlyMetrics(items: EvidenceItem[]): MonthMetrics[] {
   const buckets = new Map<string, MonthMetrics>();
 
   for (const item of items) {
+    if (item.isRollup) continue;
     const month = item.date ? item.date.slice(0, 7) : 'unknown';
     const key = `${month}::${item.author}`;
     let row = buckets.get(key);

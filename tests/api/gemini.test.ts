@@ -105,4 +105,35 @@ describe('api/gemini handleRequest', () => {
       throw new Error('Expected stream response');
     }
   });
+
+  it('does not retry on 404 and returns 404 model error', async () => {
+    const err404 = Object.assign(new Error('Not found'), { status: 404 });
+    const generateContent = vi.fn().mockRejectedValue(err404);
+    const logs: unknown[] = [];
+    const res = await handleRequest(
+      baseInput,
+      makeDeps({ ai: { generateContent, generateContentStream: vi.fn() }, log: (e) => logs.push(e) }),
+    );
+    expect(res.status).toBe(404);
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(logs).toHaveLength(1);
+  });
+
+  it('retries on 503 and TimeoutError using fallback model', async () => {
+    const err503 = Object.assign(new Error('Unavailable'), { status: 503 });
+    const timeoutErr = new DOMException('Timed out', 'TimeoutError');
+    const generateContent = vi
+      .fn()
+      .mockRejectedValueOnce(err503)
+      .mockResolvedValueOnce({ text: '{"title":"Ok","markdown":"Done"}' })
+      .mockRejectedValueOnce(timeoutErr)
+      .mockRejectedValueOnce(timeoutErr);
+
+    const deps = makeDeps({ ai: { generateContent, generateContentStream: vi.fn() } });
+    const ok = await handleRequest(baseInput, deps);
+    expect(ok.status).toBe(200);
+
+    const timedOut = await handleRequest(baseInput, deps);
+    expect(timedOut.status).toBe(504);
+  });
 });
