@@ -6,7 +6,16 @@ interface SettingsScreenProps {
   onChange: (settings: UserSettings) => void;
 }
 
-const MODEL_OPTIONS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'] as const;
+const MODEL_OPTIONS = [
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-pro',
+  'gemini-flash-latest',
+  'gemini-flash-lite-latest',
+  'gemini-3-flash-preview',
+  'gemini-3.5-flash',
+  'gemini-3.5-flash-lite',
+] as const;
 
 /** Settings screen for optional user-provided Gemini API key and model stored in IndexedDB. */
 export function SettingsScreen({ settings, onChange }: SettingsScreenProps) {

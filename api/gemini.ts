@@ -159,7 +159,9 @@ export async function handleRequest(input: HandleInput, deps: HandleDeps): Promi
       config.responseMimeType = 'application/json';
       config.responseSchema = GEMINI_SCHEMAS[schemaName];
       config.maxOutputTokens = MAX_OUTPUT_TOKENS[schemaName];
-      config.thinkingConfig = { thinkingBudget: model.includes('pro') ? 128 : 0 };
+      if (!model.includes('gemini-3')) {
+        config.thinkingConfig = { thinkingBudget: model.includes('pro') ? 128 : 0 };
+      }
     }
     try {
       if (stream && !schemaName) {
