@@ -52,6 +52,26 @@ export type FindingType =
   | 'broken_promise'
   | 'disagreement';
 
+export type FindingVote = 'agree' | 'disagree';
+
+export interface FindingHistoryEntry {
+  version: number;
+  finding: {
+    title: string;
+    summary: string;
+    type: FindingType;
+    evidenceIds: string[];
+    authors: string[];
+    confidence: ConfidenceLevel;
+    caveat: string;
+    months: string[];
+  };
+  verdict: 'revised' | 'defended';
+  reason: string;
+  userReason: string;
+  at: string;
+}
+
 export interface Finding {
   id: string;
   title: string;
@@ -63,6 +83,8 @@ export interface Finding {
   caveat: string;
   months: string[];
   isPrivate: boolean;
+  history?: FindingHistoryEntry[];
+  votes?: Record<string, FindingVote>;
 }
 
 export interface StoryAudience {

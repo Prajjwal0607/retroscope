@@ -1,8 +1,14 @@
 import { useMemo, useRef, useState } from 'react';
-import { buildFindingsPrompt, callAi, validateFindings } from '../../ai';
+import {
+  applyChallengeResult,
+  buildChallengePrompt,
+  buildFindingsPrompt,
+  callAi,
+  validateFindings,
+} from '../../ai';
 import { computeMonthlyMetrics, summariseMetrics } from '../../metrics';
 import { getProfile } from '../../profiles';
-import type { EvidenceItem, Finding, FindingType, ProfileId } from '../../types';
+import type { EvidenceItem, Finding, FindingType, FindingVote, ProfileId } from '../../types';
 import { FindingCard } from './FindingCard';
 import { buildDemoFindings } from './demoFindings';
 
@@ -12,7 +18,6 @@ interface FindingsScreenProps {
   findings: Finding[];
   onFindingsChange: (findings: Finding[]) => void;
   onToggleEvidencePrivate: (id: string, isPrivate: boolean) => void;
-  onChallenge?: (finding: Finding) => void;
 }
 
 type FilterType = 'all' | FindingType;
@@ -26,14 +31,13 @@ const FILTER_TABS: ReadonlyArray<{ id: FilterType; label: string }> = [
   { id: 'disagreement', label: 'Disagreement' },
 ];
 
-/** Findings analysis screen with type filter tabs, loading/error states, and Demo fallback. */
+/** Findings analysis screen with type filter tabs, challenge flow, and team voting. */
 export function FindingsScreen({
   profile,
   evidence,
   findings,
   onFindingsChange,
   onToggleEvidencePrivate,
-  onChallenge,
 }: FindingsScreenProps) {
   const [filter, setFilter] = useState<FilterType>('all');
   const [loading, setLoading] = useState(false);
@@ -45,7 +49,10 @@ export function FindingsScreen({
     () => new Map(evidence.map((item) => [item.id, item])),
     [evidence],
   );
-
+  const teamAuthors = useMemo(
+    () => Array.from(new Set(evidence.map((item) => item.author).filter(Boolean))),
+    [evidence],
+  );
   const filtered = useMemo(
     () => (filter === 'all' ? findings : findings.filter((f) => f.type === filter)),
     [findings, filter],
@@ -56,20 +63,32 @@ export function FindingsScreen({
     setError(null);
     setDemoMode(false);
     try {
-      const profileConfig = getProfile(profile);
       const metrics = summariseMetrics(computeMonthlyMetrics(evidence));
-      const prompt = buildFindingsPrompt(profileConfig, evidence, metrics);
+      const prompt = buildFindingsPrompt(getProfile(profile), evidence, metrics);
       const res = await callAi('findings', prompt, 'findings');
       const validated = validateFindings(res.findings, evidence);
       const prevPrivate = new Map(findings.map((f) => [f.id, f.isPrivate]));
-      onFindingsChange(
-        validated.map((f) => ({ ...f, isPrivate: prevPrivate.get(f.id) ?? false })),
-      );
+      onFindingsChange(validated.map((f) => ({ ...f, isPrivate: prevPrivate.get(f.id) ?? false })));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to analyse findings.');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleChallengeSubmit = async (finding: Finding, userReason: string, pointedIds: string[]) => {
+    const prompt = buildChallengePrompt(finding, evidence, userReason, pointedIds);
+    const res = await callAi('challenge', prompt, 'challenge');
+    const updated = applyChallengeResult(finding, res, evidence, userReason);
+    onFindingsChange(findings.map((f) => (f.id === finding.id ? updated : f)));
+  };
+
+  const handleVote = (findingId: string, author: string, vote: FindingVote) => {
+    onFindingsChange(
+      findings.map((f) =>
+        f.id === findingId ? { ...f, votes: { ...(f.votes ?? {}), [author]: vote } } : f,
+      ),
+    );
   };
 
   const handleTabKeyDown = (index: number, event: React.KeyboardEvent<HTMLButtonElement>) => {
@@ -91,7 +110,7 @@ export function FindingsScreen({
           type="button"
           disabled={evidence.length === 0 || loading}
           onClick={handleAnalyse}
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-50"
+          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
         >
           {loading ? 'Analysing…' : 'Analyse my year'}
         </button>
@@ -136,7 +155,7 @@ export function FindingsScreen({
               tabIndex={selected ? 0 : -1}
               onClick={() => setFilter(tab.id)}
               onKeyDown={(event) => handleTabKeyDown(index, event)}
-              className={`rounded-full px-3 py-1 text-xs font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900 ${
+              className={`rounded-full px-3 py-1 text-xs font-medium ${
                 selected ? 'bg-slate-900 text-white' : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
               }`}
             >
@@ -159,11 +178,14 @@ export function FindingsScreen({
               key={finding.id}
               finding={finding}
               evidenceById={evidenceById}
+              teamAuthors={teamAuthors}
+              isTeam={profile === 'team'}
               onToggleFindingPrivate={(id, isPrivate) =>
                 onFindingsChange(findings.map((f) => (f.id === id ? { ...f, isPrivate } : f)))
               }
               onToggleEvidencePrivate={onToggleEvidencePrivate}
-              onChallenge={onChallenge}
+              onChallengeSubmit={handleChallengeSubmit}
+              onVote={handleVote}
             />
           ))
         )}

@@ -1,3 +1,4 @@
+export { applyChallengeResult, countVotes, validateChallengeResult } from './challenge';
 export { callAi, mapHttpError, streamAi } from './client';
-export { buildFindingsPrompt } from './prompts';
+export { buildChallengePrompt, buildFindingsPrompt } from './prompts';
 export { extractCitations, validateFindings } from './validate';
