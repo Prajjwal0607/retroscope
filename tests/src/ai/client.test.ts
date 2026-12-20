@@ -18,7 +18,8 @@ describe('src/ai/client', () => {
   it('maps HTTP status codes to friendly messages', () => {
     expect(mapHttpError(429)).toContain('Quota exceeded');
     expect(mapHttpError(403)).toContain('origin policy');
-    expect(mapHttpError(404)).toContain('Model not available');
+    expect(mapHttpError(404, 'No available Gemini model could be reached.')).toContain('Model not available');
+    expect(mapHttpError(404)).toContain('AI server not found');
     expect(mapHttpError(503)).toContain('Settings');
     expect(mapHttpError(504)).toContain('Timeout');
     expect(mapHttpError(502)).toContain('Demo mode');

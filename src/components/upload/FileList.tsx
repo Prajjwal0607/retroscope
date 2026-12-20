@@ -11,7 +11,7 @@ export function FileList({ files, onAuthorChange, onRemove }: FileListProps) {
   if (files.length === 0) return null;
 
   return (
-    <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+    <ul className="divide-y divide-slate-200 card">
       {files.map((file, index) => {
         const inputId = `file-author-${index}`;
         return (
@@ -31,14 +31,14 @@ export function FileList({ files, onAuthorChange, onRemove }: FileListProps) {
                   type="text"
                   value={file.author}
                   onChange={(event) => onAuthorChange(index, event.target.value)}
-                  className="ml-2 w-28 rounded border border-slate-300 px-2 py-1 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900"
+                  className="ml-2 w-28 input !py-1"
                 />
               </label>
               <button
                 type="button"
                 onClick={() => onRemove(index)}
                 aria-label={`Remove ${file.name}`}
-                className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900"
+                className="btn-secondary btn-sm"
               >
                 Remove
               </button>

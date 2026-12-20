@@ -33,9 +33,33 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   };
 
   return (
-    <section aria-labelledby="auth-heading" className="mx-auto max-w-md space-y-5 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+    <section aria-labelledby="auth-heading" className="grid items-center gap-10 py-4 lg:grid-cols-[1.1fr_1fr] lg:py-10">
+      <div className="space-y-6">
+        <p className="eyebrow">Evidence-backed year in review</p>
+        <p className="text-4xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-5xl">
+          Your year,{' '}
+          <span className="bg-gradient-to-r from-brand-600 to-sky-500 bg-clip-text text-transparent">with receipts.</span>
+        </p>
+        <p className="max-w-lg text-base leading-relaxed text-slate-600">
+          RetroScope reads your journals, calendars, retros and logs, finds what really happened, and shows the
+          evidence behind every insight. It says when the evidence is thin, and it never shares what you mark private.
+        </p>
+        <ul className="grid max-w-lg gap-3 sm:grid-cols-3">
+          {[
+            ['Cited', 'Every finding links to its source rows'],
+            ['Challengeable', 'Argue with any conclusion'],
+            ['Private', 'Data stays in your browser'],
+          ].map(([title, text]) => (
+            <li key={title} className="card p-3">
+              <p className="text-sm font-semibold text-slate-900">{title}</p>
+              <p className="mt-0.5 text-xs text-slate-600">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="card mx-auto w-full max-w-md space-y-5 p-6 sm:p-8">
       <div>
-        <h2 id="auth-heading" tabIndex={-1} className="text-xl font-semibold text-slate-900">
+        <h2 id="auth-heading" tabIndex={-1} className="text-xl font-semibold tracking-tight text-slate-900">
           {mode === 'login' ? 'Sign in to RetroScope' : 'Create a RetroScope account'}
         </h2>
         <p className="mt-1 text-sm text-slate-600">
@@ -54,7 +78,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             autoComplete="username"
             value={userId}
             onChange={(event) => setUserId(event.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
+            className="mt-1 input"
           />
         </div>
 
@@ -68,7 +92,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
+            className="mt-1 input"
           />
         </div>
 
@@ -81,7 +105,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+          className="btn-brand w-full py-2.5"
         >
           {loading ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
         </button>
@@ -101,10 +125,11 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         <button
           type="button"
           onClick={() => onAuthenticated({ userId: 'guest' })}
-          className="font-medium text-slate-700 hover:text-slate-900"
+          className="btn-secondary btn-sm"
         >
           Continue as Guest
         </button>
+      </div>
       </div>
     </section>
   );

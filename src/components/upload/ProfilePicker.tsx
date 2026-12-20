@@ -6,6 +6,13 @@ interface ProfilePickerProps {
   onChange: (profile: ProfileId) => void;
 }
 
+const PROFILE_ICONS: Record<ProfileId, string> = {
+  personal: '🌿',
+  work: '💼',
+  team: '👥',
+  money: '💳',
+};
+
 /** Radio group for selecting one of the four RetroScope profiles. */
 export function ProfilePicker({ profile, onChange }: ProfilePickerProps) {
   return (
@@ -17,10 +24,10 @@ export function ProfilePicker({ profile, onChange }: ProfilePickerProps) {
           return (
             <label
               key={option.id}
-              className={`flex cursor-pointer flex-col rounded-lg border p-3 transition-colors ${
+              className={`flex cursor-pointer flex-col rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 ${
                 checked
-                  ? 'border-slate-900 bg-slate-900 text-white'
-                  : 'border-slate-300 bg-white text-slate-900 hover:border-slate-500'
+                  ? 'border-brand-500 bg-brand-50/70 text-slate-900 ring-1 ring-brand-500 shadow-card'
+                  : 'border-slate-200 bg-white text-slate-900 hover:border-slate-300 hover:shadow-card'
               }`}
             >
               <div className="flex items-center gap-2">
@@ -30,11 +37,12 @@ export function ProfilePicker({ profile, onChange }: ProfilePickerProps) {
                   value={option.id}
                   checked={checked}
                   onChange={() => onChange(option.id)}
-                  className="h-4 w-4 accent-slate-900"
+                  className="h-4 w-4 accent-brand-600"
                 />
+                <span aria-hidden="true" className="text-base">{PROFILE_ICONS[option.id]}</span>
                 <span className="font-medium">{option.label}</span>
               </div>
-              <span className={`mt-1 text-xs ${checked ? 'text-slate-200' : 'text-slate-600'}`}>
+              <span className={`mt-1 text-xs ${'text-slate-600'}`}>
                 {option.description}
               </span>
             </label>

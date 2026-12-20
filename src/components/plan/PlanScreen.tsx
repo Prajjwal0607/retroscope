@@ -4,6 +4,8 @@ import { buildPlanPrompt, callAi } from '../../ai';
 import { computeMonthlyMetrics, findPromises, summariseMetrics } from '../../metrics';
 import { getProfile } from '../../profiles';
 import type { EvidenceItem, Finding, ProfileId } from '../../types';
+import { PageHeader } from '../ui/PageHeader';
+import { useToast } from '../ui/Toast';
 import { PlanResults } from './PlanResults';
 import { PromiseTracker } from './PromiseTracker';
 
@@ -34,6 +36,7 @@ export function PlanScreen({
   const goalsId = useId();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   const promises = useMemo(() => findPromises(evidence), [evidence]);
 
@@ -49,6 +52,7 @@ export function PlanScreen({
       const prompt = buildPlanPrompt(getProfile(profile), goals, findings, promises, metrics);
       const result = await callAi('plan', prompt, 'plan');
       onPlanChange(result);
+      toast({ title: 'Plan ready', description: `${result.goals.length} goals sized to last year's capacity.` });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to generate plan.');
     } finally {
@@ -58,21 +62,24 @@ export function PlanScreen({
 
   return (
     <section aria-labelledby="plan-heading" className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="plan-heading" tabIndex={-1} className="text-xl font-semibold text-slate-900">
-          Plan Next Year
-        </h2>
-        <button
-          type="button"
-          disabled={evidence.length === 0 || loading}
-          onClick={handleGenerate}
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-        >
-          {loading ? 'Generating plan…' : 'Generate plan'}
-        </button>
-      </div>
+      <PageHeader
+        id="plan-heading"
+        eyebrow="Step 4 · Next year"
+        title="Plan Next Year"
+        description="Audit last year's goals, see which promises were kept, and get 3–5 goals sized to the capacity you actually had."
+        actions={
+          <button
+            type="button"
+            disabled={evidence.length === 0 || loading}
+            onClick={handleGenerate}
+            className="btn-brand"
+          >
+            {loading ? 'Generating plan…' : 'Generate plan'}
+          </button>
+        }
+      />
 
-      <div>
+      <div className="card p-5">
         <label htmlFor={goalsId} className="block text-sm font-medium text-slate-900">
           Last year&apos;s goals (one per line)
         </label>
@@ -82,7 +89,7 @@ export function PlanScreen({
           value={goalsDraft}
           onChange={(event) => onGoalsDraftChange(event.target.value)}
           placeholder="Ship v1 by Q2&#10;Keep meeting load under 15h/week"
-          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-900"
+          className="mt-1 input"
         />
       </div>
 
@@ -91,14 +98,14 @@ export function PlanScreen({
       </div>
 
       {error && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
           <span>{error}</span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={evidence.length === 0 || loading}
               onClick={handleGenerate}
-              className="rounded border border-red-700 bg-white px-3 py-1 text-xs font-medium text-red-900 hover:bg-red-100 disabled:opacity-50"
+              className="btn btn-sm border border-red-300 bg-white text-red-900 hover:bg-red-100"
             >
               Retry
             </button>
@@ -129,7 +136,7 @@ export function PlanScreen({
                 });
                 setError(null);
               }}
-              className="rounded border border-red-700 bg-white px-3 py-1 text-xs font-medium text-red-900 hover:bg-red-100"
+              className="btn btn-sm border border-red-300 bg-white text-red-900 hover:bg-red-100"
             >
               Load demo plan
             </button>

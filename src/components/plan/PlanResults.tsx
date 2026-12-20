@@ -14,6 +14,13 @@ const AUDIT_LABELS: Record<PlanOutput['goalAudit'][number]['status'], string> = 
   no_evidence: 'No evidence',
 };
 
+const AUDIT_STYLES: Record<PlanOutput['goalAudit'][number]['status'], string> = {
+  achieved: 'border-emerald-200 bg-emerald-50 text-emerald-900',
+  drifted: 'border-amber-200 bg-amber-50 text-amber-950',
+  abandoned: 'border-rose-200 bg-rose-50 text-rose-900',
+  no_evidence: 'border-slate-200 bg-slate-100 text-slate-800',
+};
+
 const QUARTERS: ReadonlyArray<'Q1' | 'Q2' | 'Q3' | 'Q4'> = ['Q1', 'Q2', 'Q3', 'Q4'];
 
 /** Renders Goal audit table, Goals by quarter, Early warnings, and Pre-mortem. */
@@ -21,10 +28,10 @@ export function PlanResults({ plan, onNavigateToFindings }: PlanResultsProps) {
   return (
     <div className="space-y-6">
       <section aria-labelledby="goal-audit-heading" className="space-y-2">
-        <h3 id="goal-audit-heading" className="text-base font-semibold text-slate-900">
+        <h3 id="goal-audit-heading" className="section-title">
           Goal Audit
         </h3>
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto card">
           <table className="w-full border-collapse text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-700">
               <tr>
@@ -38,8 +45,8 @@ export function PlanResults({ plan, onNavigateToFindings }: PlanResultsProps) {
               {plan.goalAudit.map((row, idx) => (
                 <tr key={idx}>
                   <td className="px-3 py-2 font-medium text-slate-900">{row.goal}</td>
-                  <td className="px-3 py-2 text-xs font-medium text-slate-800">
-                    {AUDIT_LABELS[row.status]}
+                  <td className="px-3 py-2">
+                    <span className={`chip ${AUDIT_STYLES[row.status]}`}>{AUDIT_LABELS[row.status]}</span>
                   </td>
                   <td className="px-3 py-2 text-slate-700">{row.note}</td>
                   <td className="px-3 py-2 text-xs text-slate-600">
@@ -53,15 +60,18 @@ export function PlanResults({ plan, onNavigateToFindings }: PlanResultsProps) {
       </section>
 
       <section aria-labelledby="goals-quarter-heading" className="space-y-3">
-        <h3 id="goals-quarter-heading" className="text-base font-semibold text-slate-900">
+        <h3 id="goals-quarter-heading" className="section-title">
           Next Year Goals by Quarter
         </h3>
         <div className="grid gap-4 md:grid-cols-2">
           {QUARTERS.map((quarter) => {
             const quarterGoals = plan.goals.filter((g) => g.quarter === quarter);
             return (
-              <div key={quarter} className="rounded-lg border border-slate-200 bg-white p-4">
-                <h4 className="text-sm font-semibold text-slate-900">{quarter}</h4>
+              <div key={quarter} className="card p-5">
+                <h4 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <span className="grid h-7 w-9 place-items-center rounded-lg bg-ink text-xs text-white">{quarter}</span>
+                  {quarterGoals.length} goal{quarterGoals.length === 1 ? '' : 's'}
+                </h4>
                 {quarterGoals.length === 0 ? (
                   <p className="mt-1 text-xs text-slate-500">No goals scheduled.</p>
                 ) : (
@@ -95,8 +105,8 @@ export function PlanResults({ plan, onNavigateToFindings }: PlanResultsProps) {
       </section>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <section aria-labelledby="early-warnings-heading" className="rounded-lg border border-slate-200 bg-white p-4">
-          <h3 id="early-warnings-heading" className="text-base font-semibold text-slate-900">
+        <section aria-labelledby="early-warnings-heading" className="card p-5">
+          <h3 id="early-warnings-heading" className="section-title">
             Early Warnings
           </h3>
           <ul className="mt-2 space-y-2 text-sm text-slate-700">
@@ -109,8 +119,8 @@ export function PlanResults({ plan, onNavigateToFindings }: PlanResultsProps) {
           </ul>
         </section>
 
-        <section aria-labelledby="premortem-heading" className="rounded-lg border border-slate-200 bg-white p-4">
-          <h3 id="premortem-heading" className="text-base font-semibold text-slate-900">
+        <section aria-labelledby="premortem-heading" className="card p-5">
+          <h3 id="premortem-heading" className="section-title">
             Pre-mortem Risks
           </h3>
           <ul className="mt-2 space-y-2 text-sm text-slate-700">

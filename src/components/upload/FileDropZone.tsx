@@ -27,10 +27,15 @@ export function FileDropZone({ onFilesSelected, disabled = false }: FileDropZone
       }}
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
-      className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
-        dragging ? 'border-slate-900 bg-slate-100' : 'border-slate-300 bg-white'
+      className={`rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
+        dragging ? 'border-brand-500 bg-brand-50' : 'border-slate-300 bg-white/70 hover:border-slate-400'
       }`}
     >
+      <div aria-hidden="true" className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </div>
       <label htmlFor={inputId} className="block text-sm font-medium text-slate-900">
         Upload journals, calendars (.ics), or CSVs (.md, .txt, .ics, .csv)
       </label>
@@ -53,7 +58,7 @@ export function FileDropZone({ onFilesSelected, disabled = false }: FileDropZone
         type="button"
         disabled={disabled}
         onClick={() => inputRef.current?.click()}
-        className="mt-3 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-50"
+        className="btn-primary mt-4"
       >
         Choose files or drop here
       </button>

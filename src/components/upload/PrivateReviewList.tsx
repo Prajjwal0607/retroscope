@@ -50,7 +50,7 @@ export function PrivateReviewList({
                   type="checkbox"
                   checked={item.isPrivate}
                   onChange={(event) => onTogglePrivate(item.id, event.target.checked)}
-                  className="h-4 w-4 accent-slate-900"
+                  className="h-4 w-4 accent-brand-600"
                 />
                 Private
               </label>

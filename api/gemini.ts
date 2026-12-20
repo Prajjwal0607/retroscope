@@ -64,6 +64,8 @@ export interface HandleDeps {
   ai: AiClient | null;
   primaryModel: string;
   fallbackModel: string;
+  /** Further models to try, in order, when earlier ones are unavailable or fail. */
+  extraModels?: string[];
   allowedOrigins?: string;
   now?: () => number;
   rateLimiter?: Map<string, number[]>;
@@ -71,8 +73,16 @@ export interface HandleDeps {
 }
 
 export type HandleResult =
-  | { status: number; json: { text: string; model: string } | { error: string } }
+  | { status: number; json: { text: string; model: string; requestedModel?: string } | { error: string } }
   | { status: 200; stream: AsyncIterable<string>; model: string };
+
+/** Default model chain used after the user's and the server's configured models. */
+export const DEFAULT_MODEL_CHAIN = ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash'] as const;
+
+/** Errors that mean "this model can't serve this request", so the next model is worth trying. */
+function isModelSpecific(status: number | 'timeout' | 'error'): boolean {
+  return status === 404 || status === 400;
+}
 
 // In-memory sliding window rate limit; applies per serverless instance.
 const defaultRateLimiter = new Map<string, number[]>();
@@ -112,7 +122,10 @@ function classifyError(err: unknown): { status: number | 'timeout' | 'error'; re
 /** Map a non-retryable or final error status to a safe, informative HTTP response. */
 function mapTerminalError(status: number | 'timeout' | 'error'): HandleResult {
   if (status === 404) {
-    return { status: 404, json: { error: 'Model not available. Choose another model in Settings.' } };
+    return {
+      status: 404,
+      json: { error: 'No available Gemini model could be reached. Set Preferred Model to Default in Settings.' },
+    };
   }
   if (status === 401 || status === 403) {
     return { status: 401, json: { error: 'API key was rejected or invalid. Check Settings.' } };
@@ -185,20 +198,35 @@ export async function handleRequest(input: HandleInput, deps: HandleDeps): Promi
     }
   };
 
-  try {
-    return await runModel(deps.primaryModel, PRIMARY_TIMEOUT_MS);
-  } catch (primaryErr: unknown) {
-    const primaryInfo = classifyError(primaryErr);
+  const chain = Array.from(
+    new Set([deps.primaryModel, deps.fallbackModel, ...(deps.extraModels ?? [])].map((m) => m.trim()).filter(Boolean)),
+  );
+  let lastStatus: number | 'timeout' | 'error' = 'error';
+  let retryableAttempts = 0;
+
+  for (let i = 0; i < chain.length; i++) {
+    const model = chain[i];
     const remainingMs = OVERALL_DEADLINE_MS - (nowFn() - startTime);
-    if (!primaryInfo.retryable || remainingMs <= 1000) {
-      return mapTerminalError(primaryInfo.status);
-    }
+    if (i > 0 && remainingMs <= 1000) break;
     try {
-      return await runModel(deps.fallbackModel, remainingMs);
-    } catch (fallbackErr: unknown) {
-      return mapTerminalError(classifyError(fallbackErr).status);
+      const result = await runModel(model, i === 0 ? PRIMARY_TIMEOUT_MS : remainingMs);
+      if (i > 0 && 'json' in result && 'text' in result.json) {
+        return { ...result, json: { ...result.json, requestedModel: chain[0] } };
+      }
+      return result;
+    } catch (err: unknown) {
+      const info = classifyError(err);
+      lastStatus = info.status;
+      // A bad or rejected key will fail the same way on every model.
+      if (info.status === 401 || info.status === 403) break;
+      if (isModelSpecific(info.status)) continue;
+      if (!info.retryable) break;
+      // Transient errors (timeouts, 429, 5xx): allow one retry on another model, as before.
+      retryableAttempts += 1;
+      if (retryableAttempts > 1) break;
     }
   }
+  return mapTerminalError(lastStatus);
 }
 
 /** Vercel serverless entry point for /api/gemini. */
@@ -214,8 +242,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     { method: req.method ?? 'GET', contentType: req.headers['content-type'], origin: req.headers.origin, ip, body: req.body },
     {
       ai: aiClient as AiClient | null,
-      primaryModel: userModel || process.env.MODEL_PRIMARY || 'gemini-flash-latest',
-      fallbackModel: userModel ? 'gemini-flash-lite-latest' : process.env.MODEL_FALLBACK || 'gemini-flash-lite-latest',
+      primaryModel: userModel || process.env.MODEL_PRIMARY || DEFAULT_MODEL_CHAIN[0],
+      fallbackModel: userModel
+        ? process.env.MODEL_PRIMARY || DEFAULT_MODEL_CHAIN[0]
+        : process.env.MODEL_FALLBACK || DEFAULT_MODEL_CHAIN[1],
+      extraModels: [process.env.MODEL_FALLBACK ?? '', ...DEFAULT_MODEL_CHAIN],
       allowedOrigins: process.env.ALLOWED_ORIGINS,
     },
   );

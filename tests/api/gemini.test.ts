@@ -106,17 +106,49 @@ describe('api/gemini handleRequest', () => {
     }
   });
 
-  it('does not retry on 404 and returns 404 model error', async () => {
+  it('falls back to the next model when the requested one is not found', async () => {
+    const err404 = Object.assign(new Error('Not found'), { status: 404 });
+    const generateContent = vi
+      .fn()
+      .mockRejectedValueOnce(err404)
+      .mockResolvedValueOnce({ text: '{"title":"Ok","markdown":"Done"}' });
+    const res = await handleRequest(
+      baseInput,
+      makeDeps({ primaryModel: 'gemini-made-up', ai: { generateContent, generateContentStream: vi.fn() } }),
+    );
+    expect(res.status).toBe(200);
+    expect(generateContent).toHaveBeenCalledTimes(2);
+    expect(generateContent.mock.calls[1][0].model).toBe('gemini-2.0-flash');
+    expect('json' in res && res.json).toMatchObject({ model: 'gemini-2.0-flash', requestedModel: 'gemini-made-up' });
+  });
+
+  it('walks the whole chain and returns 404 only when every model is missing', async () => {
     const err404 = Object.assign(new Error('Not found'), { status: 404 });
     const generateContent = vi.fn().mockRejectedValue(err404);
     const logs: unknown[] = [];
     const res = await handleRequest(
       baseInput,
-      makeDeps({ ai: { generateContent, generateContentStream: vi.fn() }, log: (e) => logs.push(e) }),
+      makeDeps({
+        extraModels: ['gemini-2.0-flash', 'gemini-flash-latest'],
+        ai: { generateContent, generateContentStream: vi.fn() },
+        log: (e) => logs.push(e),
+      }),
     );
     expect(res.status).toBe(404);
+    // Duplicates are removed: 2.5-flash, 2.0-flash, flash-latest.
+    expect(generateContent).toHaveBeenCalledTimes(3);
+    expect(logs).toHaveLength(3);
+  });
+
+  it('does not try other models when the API key is rejected', async () => {
+    const err401 = Object.assign(new Error('Unauthorized'), { status: 401 });
+    const generateContent = vi.fn().mockRejectedValue(err401);
+    const res = await handleRequest(
+      baseInput,
+      makeDeps({ extraModels: ['gemini-flash-latest'], ai: { generateContent, generateContentStream: vi.fn() } }),
+    );
+    expect(res.status).toBe(401);
     expect(generateContent).toHaveBeenCalledTimes(1);
-    expect(logs).toHaveLength(1);
   });
 
   it('retries on 503 and TimeoutError using fallback model', async () => {

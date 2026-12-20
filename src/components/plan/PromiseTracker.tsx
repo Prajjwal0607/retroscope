@@ -14,7 +14,7 @@ const STATUS_BADGES: Record<PromiseItem['status'], { label: string; className: s
 export function PromiseTracker({ promises }: PromiseTrackerProps) {
   return (
     <section aria-labelledby="promise-tracker-heading" className="space-y-3">
-      <h3 id="promise-tracker-heading" className="text-base font-semibold text-slate-900">
+      <h3 id="promise-tracker-heading" className="section-title">
         Promise Tracker ({promises.length})
       </h3>
       {promises.length === 0 ? (
@@ -28,7 +28,7 @@ export function PromiseTracker({ promises }: PromiseTrackerProps) {
             return (
               <li
                 key={promise.id}
-                className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm"
+                className="card flex flex-wrap items-start justify-between gap-3 p-4 text-sm"
               >
                 <div className="space-y-1">
                   <p className="text-slate-900">{promise.text}</p>
@@ -36,10 +36,12 @@ export function PromiseTracker({ promises }: PromiseTrackerProps) {
                     {promise.id} · {promise.evidenceId} · {promise.author} ·{' '}
                     {promise.date ?? 'unknown-date'}
                     {promise.laterEvidenceIds.length > 0 &&
-                      ` · Follow-ups: ${promise.laterEvidenceIds.join(', ')}`}
+                      ` · Follow-ups: ${promise.laterEvidenceIds.slice(0, 6).join(', ')}${
+                        promise.laterEvidenceIds.length > 6 ? ` +${promise.laterEvidenceIds.length - 6} more` : ''
+                      }`}
                   </p>
                 </div>
-                <span className={`rounded border px-2 py-0.5 text-xs font-medium ${badge.className}`}>
+                <span className={`chip ${badge.className}`}>
                   {badge.label}
                 </span>
               </li>

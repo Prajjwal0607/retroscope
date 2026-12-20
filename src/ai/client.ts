@@ -14,7 +14,11 @@ export function mapHttpError(status: number, serverError?: string): string {
     case 403:
       return 'Request blocked by origin policy.';
     case 404:
-      return 'Model not available: selected model was not found. Choose another in Settings.';
+      // The proxy always sends a JSON error. An empty 404 means /api/gemini itself is missing.
+      if (!serverError) {
+        return 'AI server not found: /api/gemini is not running here. Start the app with \'npm run dev\' or \'vercel dev\', or use Demo mode.';
+      }
+      return 'Model not available: none of the Gemini models could be reached with this key. Set Preferred Model to Default in Settings, or use Demo mode.';
     case 415:
       return 'Unsupported request format.';
     case 429:
@@ -29,6 +33,10 @@ export function mapHttpError(status: number, serverError?: string): string {
       return serverError || `AI request failed (${status}).`;
   }
 }
+
+import { MODEL_FALLBACK_EVENT, type ModelFallbackDetail } from './events';
+
+export { MODEL_FALLBACK_EVENT, type ModelFallbackDetail };
 
 /** Read optional user API key and model from IndexedDB settings. */
 async function getOptionalHeaders(): Promise<Record<string, string>> {
@@ -69,9 +77,21 @@ export async function callAi<K extends SchemaName>(
     body: JSON.stringify({ task, prompt, ...(schemaName ? { schemaName } : {}) }),
   });
 
-  const payload = (await res.json().catch(() => ({}))) as { text?: string; error?: string };
+  const payload = (await res.json().catch(() => ({}))) as {
+    text?: string;
+    error?: string;
+    model?: string;
+    requestedModel?: string;
+  };
   if (!res.ok) {
     throw new Error(mapHttpError(res.status, payload.error));
+  }
+  if (payload.requestedModel && payload.model && typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent<ModelFallbackDetail>(MODEL_FALLBACK_EVENT, {
+        detail: { requestedModel: payload.requestedModel, usedModel: payload.model },
+      }),
+    );
   }
 
   const rawText = payload.text ?? '';

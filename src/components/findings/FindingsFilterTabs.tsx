@@ -46,8 +46,8 @@ export function FindingsFilterTabs({ filter, onChange }: FindingsFilterTabsProps
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(event) => handleTabKeyDown(index, event)}
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
-              selected ? 'bg-slate-900 text-white' : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+            className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+              selected ? 'bg-ink text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900'
             }`}
           >
             {tab.label}

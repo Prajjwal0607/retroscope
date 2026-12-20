@@ -24,6 +24,14 @@ const TYPE_LABELS: Record<FindingType, string> = {
   disagreement: 'Disagreement',
 };
 
+const TYPE_ACCENTS: Record<FindingType, { bar: string; chip: string }> = {
+  pattern: { bar: 'bg-sky-500', chip: 'border-sky-200 bg-sky-50 text-sky-900' },
+  turning_point: { bar: 'bg-violet-500', chip: 'border-violet-200 bg-violet-50 text-violet-900' },
+  blind_spot: { bar: 'bg-amber-500', chip: 'border-amber-200 bg-amber-50 text-amber-950' },
+  broken_promise: { bar: 'bg-rose-500', chip: 'border-rose-200 bg-rose-50 text-rose-900' },
+  disagreement: { bar: 'bg-teal-500', chip: 'border-teal-200 bg-teal-50 text-teal-900' },
+};
+
 const CONFIDENCE_STYLES: Record<ConfidenceLevel, { label: string; className: string }> = {
   high: { label: 'Confidence: High', className: 'border-emerald-300 bg-emerald-50 text-emerald-900' },
   medium: { label: 'Confidence: Medium', className: 'border-sky-300 bg-sky-50 text-sky-900' },
@@ -57,43 +65,44 @@ export function FindingCard({
   );
 
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <article className="card relative overflow-hidden p-5 pl-6 transition-shadow hover:shadow-lift">
+      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${TYPE_ACCENTS[finding.type].bar}`} />
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded bg-slate-100 px-2 py-0.5 font-medium text-slate-800">
+            <span className={`chip ${TYPE_ACCENTS[finding.type].chip}`}>
               {TYPE_LABELS[finding.type]}
             </span>
-            <span className={`rounded border px-2 py-0.5 font-medium ${conf.className}`}>
+            <span className={`chip ${conf.className}`}>
               {conf.label}
             </span>
             {latest && (
-              <span className="rounded border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-medium text-indigo-900">
+              <span className="chip border-brand-200 bg-brand-50 text-brand-900">
                 {latest.verdict === 'revised' ? `v${history.length + 1} – revised` : 'Defended'}
               </span>
             )}
           </div>
-          <h3 className="text-base font-semibold text-slate-900">{finding.title}</h3>
+          <h3 className="section-title">{finding.title}</h3>
         </div>
         <label className="flex items-center gap-1.5 text-xs font-medium text-slate-900">
           <input
             type="checkbox"
             checked={finding.isPrivate}
             onChange={(event) => onToggleFindingPrivate(finding.id, event.target.checked)}
-            className="h-4 w-4 accent-slate-900"
+            className="h-4 w-4 accent-brand-600"
           />
           Private
         </label>
       </div>
 
-      <p className="mt-2 text-sm text-slate-700">{finding.summary}</p>
+      <p className="mt-2 text-sm leading-relaxed text-slate-700">{finding.summary}</p>
       {finding.confidence === 'thin' && finding.caveat && (
-        <p className="mt-2 rounded border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-950">
+        <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
           Caveat: {finding.caveat}
         </p>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-600">
         <p>
           Authors: {finding.authors.join(', ') || 'Unknown'} · Months:{' '}
           {finding.months.join(', ') || 'Unspecified'}
@@ -103,7 +112,7 @@ export function FindingCard({
             type="button"
             aria-expanded={showEvidence}
             onClick={() => setShowEvidence((prev) => !prev)}
-            className="rounded border border-slate-300 px-2.5 py-1 font-medium text-slate-800 hover:bg-slate-100"
+            className="btn-secondary btn-sm"
           >
             {showEvidence ? 'Hide evidence' : `Show evidence (${supportingItems.length})`}
           </button>
@@ -112,7 +121,7 @@ export function FindingCard({
               type="button"
               aria-expanded={showHistory}
               onClick={() => setShowHistory((prev) => !prev)}
-              className="rounded border border-slate-300 px-2.5 py-1 font-medium text-slate-800 hover:bg-slate-100"
+              className="btn-secondary btn-sm"
             >
               {showHistory ? 'Hide history' : `Show history (${history.length})`}
             </button>
@@ -120,7 +129,7 @@ export function FindingCard({
           <button
             type="button"
             onClick={() => setShowChallenge((prev) => !prev)}
-            className="rounded border border-slate-900 px-2.5 py-1 font-medium text-slate-900 hover:bg-slate-100"
+            className="btn-primary btn-sm"
           >
             Challenge
           </button>
